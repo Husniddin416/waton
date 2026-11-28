@@ -1,0 +1,170 @@
+import { initialQuestionsData } from '../data/questions';
+
+export const USER_STORAGE_KEY = 'infologik_user_data';
+export const ALL_USERS_STORAGE_KEY = 'infologik_registered_users';
+export const ADMIN_AUTH_KEY = 'infologik_admin_auth';
+export const DB_STORAGE_KEY = 'questions_db';
+export const ADMIN_PASS_KEY = 'infologik_admin_pass';
+export const TOURNAMENT_SCORES_KEY = 'infologik_tournament_scores';
+export const THEME_KEY = 'infologik_theme';
+
+export const defaultDemoUsers = [
+  { id: 'usr_demo_1', name: 'Jasur Bekmurodov', phone: '+998 90 111 22 33', googleEmail: 'jasur.dev@gmail.com', joinedAt: '2026-11-01', testsCount: 15, totalCorrect: 85, totalPoints: 1750 },
+  { id: 'usr_demo_2', name: 'Madina Karimova', phone: '+998 93 444 55 66', googleEmail: 'madina.k@gmail.com', joinedAt: '2026-11-03', testsCount: 12, totalCorrect: 70, totalPoints: 1420 },
+  { id: 'usr_demo_3', name: 'Bobur Mirzayev', phone: '+998 97 777 88 99', googleEmail: 'bobur_it@gmail.com', joinedAt: '2026-11-05', testsCount: 10, totalCorrect: 58, totalPoints: 1180 },
+  { id: 'usr_demo_4', name: 'Laylo Umarova', phone: '+998 99 222 33 44', googleEmail: 'laylo.u@gmail.com', joinedAt: '2026-11-08', testsCount: 8, totalCorrect: 45, totalPoints: 920 },
+  { id: 'usr_demo_5', name: 'Diyorbek Toshmatov', phone: '+998 91 555 66 77', googleEmail: 'diyor.coder@gmail.com', joinedAt: '2026-11-10', testsCount: 6, totalCorrect: 32, totalPoints: 650 }
+];
+
+export function getStoredTheme() {
+  return localStorage.getItem(THEME_KEY) || 'dark';
+}
+
+export function setStoredTheme(theme) {
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+export function getCurrentUser() {
+  const data = localStorage.getItem(USER_STORAGE_KEY);
+  if (data) {
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function setCurrentUser(user) {
+  if (user) {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    // Barcha foydalanuvchilar ro'yxatida ham yangilash
+    const all = getAllUsers();
+    const idx = all.findIndex(u => u.id === user.id);
+    if (idx !== -1) {
+      all[idx] = { ...all[idx], ...user };
+    } else {
+      all.push(user);
+    }
+    saveAllUsers(all);
+  } else {
+    localStorage.removeItem(USER_STORAGE_KEY);
+  }
+}
+
+export function getAllUsers() {
+  const data = localStorage.getItem(ALL_USERS_STORAGE_KEY);
+  if (data) {
+    try {
+      let users = JSON.parse(data);
+      if (Array.isArray(users)) {
+        // Dublikatlarni tozalash (bir xil telefon raqamli akkauntlarni birlashtirish)
+        const deduped = [];
+        const seenPhones = new Map();
+
+        for (const u of users) {
+          const rawPhone = (u.phone || '').replace(/[\s\-\(\)]/g, '');
+          if (!rawPhone) {
+            deduped.push(u);
+            continue;
+          }
+          if (seenPhones.has(rawPhone)) {
+            const existingIdx = seenPhones.get(rawPhone);
+            const prev = deduped[existingIdx];
+            const cleanName = u.name.replace(/\s*\(Admin\)/gi, '').trim() || prev.name.replace(/\s*\(Admin\)/gi, '').trim();
+            const realPoints = (prev.totalPoints === 9999 ? u.totalPoints : (u.totalPoints === 9999 ? prev.totalPoints : Math.max(prev.totalPoints || 0, u.totalPoints || 0))) || 0;
+
+            deduped[existingIdx] = {
+              ...prev,
+              ...u,
+              id: (prev.id && !prev.id.startsWith('usr_admin_')) ? prev.id : u.id,
+              name: cleanName,
+              avatarBase64: prev.avatarBase64 || u.avatarBase64 || null,
+              totalPoints: realPoints,
+              testsCount: Math.max(prev.testsCount || 0, u.testsCount || 0),
+              totalCorrect: Math.max(prev.totalCorrect || 0, u.totalCorrect || 0),
+              isAdmin: Boolean(prev.isAdmin || u.isAdmin)
+            };
+          } else {
+            seenPhones.set(rawPhone, deduped.length);
+            deduped.push(u);
+          }
+        }
+
+        if (deduped.length !== users.length) {
+          localStorage.setItem(ALL_USERS_STORAGE_KEY, JSON.stringify(deduped));
+        }
+        return deduped;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  localStorage.setItem(ALL_USERS_STORAGE_KEY, JSON.stringify(defaultDemoUsers));
+  return [...defaultDemoUsers];
+}
+
+export function saveAllUsers(users) {
+  localStorage.setItem(ALL_USERS_STORAGE_KEY, JSON.stringify(users));
+}
+
+export function isAdminLoggedIn() {
+  return localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
+}
+
+export function setAdminAuth(isAuth) {
+  if (isAuth) {
+    localStorage.setItem(ADMIN_AUTH_KEY, 'true');
+  } else {
+    localStorage.removeItem(ADMIN_AUTH_KEY);
+  }
+}
+
+export function getAdminPassword() {
+  return localStorage.getItem(ADMIN_PASS_KEY) || '12345';
+}
+
+export function setAdminPassword(newPass) {
+  localStorage.setItem(ADMIN_PASS_KEY, newPass);
+}
+
+export function getAllQuestions() {
+  const stored = localStorage.getItem(DB_STORAGE_KEY);
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(initialQuestionsData));
+  return [...initialQuestionsData];
+}
+
+export function saveAllQuestions(newList) {
+  localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(newList));
+}
+
+export function getTournamentScores() {
+  try {
+    return JSON.parse(localStorage.getItem(TOURNAMENT_SCORES_KEY) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+export function saveTournamentScore(scoreEntry) {
+  const scores = getTournamentScores();
+  const existingIdx = scores.findIndex(s => s.userId === scoreEntry.userId);
+  if (existingIdx !== -1) {
+    if (scoreEntry.score > scores[existingIdx].score) {
+      scores[existingIdx] = scoreEntry;
+    }
+  } else {
+    scores.push(scoreEntry);
+  }
+  scores.sort((a, b) => b.score - a.score);
+  localStorage.setItem(TOURNAMENT_SCORES_KEY, JSON.stringify(scores));
+  return scores;
+}

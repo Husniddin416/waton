@@ -1,0 +1,76 @@
+import React from 'react';
+import UserAvatar from './UserAvatar';
+
+export default function Header({
+  currentUser,
+  isAdmin,
+  theme,
+  onToggleTheme,
+  onOpenAuth,
+  onOpenProfile,
+  onOpenAdmin,
+  onScrollToAuthor
+}) {
+  return (
+    <header>
+      <div className="container nav-wrap">
+        <div className="logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <div className="logo-badge">⚡</div>
+          <span>Info<span style={{ color: 'var(--primary)' }}>Logik</span></span>
+        </div>
+
+        <div className="header-actions">
+          {/* USER BADGE (Kirgan bo'lsa) */}
+          {currentUser ? (
+            <div
+              className="user-profile-badge"
+              onClick={onOpenProfile}
+              title="Profilni ko'rish"
+            >
+              <UserAvatar user={currentUser} size="28px" />
+              <span className="user-name-label">{currentUser.name}</span>
+            </div>
+          ) : (
+            <button
+              className="btn-primary"
+              onClick={() => onOpenAuth('user')}
+              style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+            >
+              👤 Kirish
+            </button>
+          )}
+
+          {/* ADMIN PANEL BUTTON (Faqat admin bo'lib kirganda ko'rinadi) */}
+          {isAdmin && (
+            <button
+              className="btn-secondary"
+              onClick={onOpenAdmin}
+              style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+            >
+              ⚙️ Admin Panel
+            </button>
+          )}
+
+          {/* AUTHOR / TEGISHLI ODAM BUTTON */}
+          <button
+            className="btn-secondary"
+            onClick={onScrollToAuthor}
+            style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+            title="Loyiha muallifi va mas'ul shaxs"
+          >
+            👨‍💻 Muallif
+          </button>
+
+          {/* THEME TOGGLE */}
+          <button
+            className="btn-icon"
+            onClick={onToggleTheme}
+            title="Mavzuni o'zgartirish"
+          >
+            <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

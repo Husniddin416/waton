@@ -1,0 +1,362 @@
+import React, { useState, useEffect } from 'react';
+import Header from './components/Header';
+import Hero from './components/Hero';
+import TabsNav from './components/TabsNav';
+import QuizView from './components/Quiz/QuizView';
+import RiddlesView from './components/Riddles/RiddlesView';
+import TournamentView from './components/Tournament/TournamentView';
+import LeaderboardView from './components/Leaderboard/LeaderboardView';
+import AdminView from './components/Admin/AdminView';
+import CreatorCard from './components/Creator/CreatorCard';
+import Footer from './components/Footer';
+
+// Modals
+import AuthModal from './components/Modals/AuthModal';
+import ProfileModal from './components/Modals/ProfileModal';
+import QuestionModal from './components/Modals/QuestionModal';
+
+// Storage utilities
+import {
+  getStoredTheme,
+  setStoredTheme,
+  getCurrentUser,
+  setCurrentUser,
+  getAllUsers,
+  saveAllUsers,
+  isAdminLoggedIn,
+  setAdminAuth,
+  getAllQuestions,
+  saveAllQuestions,
+  DB_STORAGE_KEY
+} from './utils/storage';
+
+export default function App() {
+  const [theme, setTheme] = useState(getStoredTheme);
+  const [currentUser, setCurrentUserState] = useState(getCurrentUser);
+  const [allUsers, setAllUsers] = useState(getAllUsers);
+  const [isAdmin, setIsAdmin] = useState(isAdminLoggedIn);
+  const [questions, setQuestions] = useState(getAllQuestions);
+  const [activeTab, setActiveTab] = useState('home');
+
+  // Modals state
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('user');
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState(null);
+
+  // Toast notification
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+  };
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => {
+      setToastMessage(null);
+    }, 2800);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
+
+  // Apply theme to HTML tag
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    setStoredTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  // Enforce auth on first visit
+  useEffect(() => {
+    if (!currentUser && !isAdmin) {
+      setIsAuthOpen(true);
+    }
+  }, [currentUser, isAdmin]);
+
+  const handleSelectTab = (tabId) => {
+    if (tabId === 'admin') {
+      if (!isAdmin) {
+        setAuthMode('admin');
+        setIsAuthOpen(true);
+        return;
+      }
+    } else if (tabId === 'tournament' || tabId === 'home') {
+      if (!currentUser && !isAdmin) {
+        setAuthMode('user');
+        setIsAuthOpen(true);
+        return;
+      }
+    }
+    setActiveTab(tabId);
+  };
+
+  const handleOpenAuth = (mode = 'user') => {
+    setAuthMode(mode);
+    setIsAuthOpen(true);
+  };
+
+  const handleUserLogin = (user, adminStatus) => {
+    setCurrentUser(user);
+    setCurrentUserState(user);
+    setIsAdmin(adminStatus);
+    setAllUsers(getAllUsers());
+    if (adminStatus) {
+      setActiveTab('admin');
+    }
+  };
+
+  const handleUpdateAvatar = (base64) => {
+    if (!currentUser) return;
+    const updated = { ...currentUser, avatarBase64: base64 };
+    setCurrentUser(updated);
+    setCurrentUserState(updated);
+    setAllUsers(getAllUsers());
+  };
+
+  const handleUpdateUserStats = (stats) => {
+    if (!currentUser) return;
+    const updated = { ...currentUser, ...stats };
+    setCurrentUser(updated);
+    setCurrentUserState(updated);
+    setAllUsers(getAllUsers());
+  };
+
+  const handleLogout = () => {
+    if (!confirm("Haqiqatan ham hisobingizdan chiqmoqchimisiz?")) return;
+    setCurrentUser(null);
+    setCurrentUserState(null);
+    setAdminAuth(false);
+    setIsAdmin(false);
+    setIsProfileOpen(false);
+    setActiveTab('home');
+    showToast("Hisobdan chiqildi.");
+    setIsAuthOpen(true);
+  };
+
+  const handleLogoutAdmin = () => {
+    if (!confirm("Admin paneldan chiqmoqchimisiz?")) return;
+    setAdminAuth(false);
+    setIsAdmin(false);
+    setActiveTab('home');
+    showToast("Admin paneldan chiqildi.");
+  };
+
+  const handleDeleteUser = (userId) => {
+    const target = allUsers.find(u => u.id === userId);
+    if (!target) return;
+    if (!confirm(`Haqiqatan ham "${target.name}" foydalanuvchisini o'chirmoqchimisiz?`)) return;
+
+    const updated = allUsers.filter(u => u.id !== userId);
+    saveAllUsers(updated);
+    setAllUsers(updated);
+
+    if (currentUser && currentUser.id === userId) {
+      setCurrentUser(null);
+      setCurrentUserState(null);
+    }
+    showToast("Foydalanuvchi o'chirildi!");
+  };
+
+  const handleOpenAddModal = () => {
+    setEditingQuestion(null);
+    setIsQuestionModalOpen(true);
+  };
+
+  const handleOpenEditModal = (q) => {
+    setEditingQuestion(q);
+    setIsQuestionModalOpen(true);
+  };
+
+  const handleSaveQuestion = (qObj) => {
+    let updated;
+    const exists = questions.some(q => q.id === qObj.id);
+    if (exists) {
+      updated = questions.map(q => (q.id === qObj.id ? qObj : q));
+      showToast("Savol muvaffaqiyatli yangilandi!");
+    } else {
+      updated = [qObj, ...questions];
+      showToast("Yangi savol muvaffaqiyatli qo'shildi!");
+    }
+    saveAllQuestions(updated);
+    setQuestions(updated);
+  };
+
+  const handleDeleteQuestion = (id) => {
+    const target = questions.find(q => q.id === id);
+    if (!target) return;
+    if (!confirm(`Haqiqatan ham "${target.question.substring(0, 35)}..." savolini o'chirmoqchimisiz?`)) return;
+
+    const updated = questions.filter(q => q.id !== id);
+    saveAllQuestions(updated);
+    setQuestions(updated);
+    showToast("Savol o'chirildi!");
+  };
+
+  const handleResetQuestions = () => {
+    if (!confirm("Barcha savollarni dastlabki holatga qaytarishni xohlaysizmi?")) return;
+    localStorage.removeItem(DB_STORAGE_KEY);
+    const defaults = getAllQuestions();
+    setQuestions(defaults);
+    showToast("Savollar bazasi dastlabki holatga qaytarildi!");
+  };
+
+  const handleExportQuestions = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+    const dlAnchorElem = document.createElement('a');
+    dlAnchorElem.setAttribute("href", dataStr);
+    dlAnchorElem.setAttribute("download", `infologik_savollar_${Date.now()}.json`);
+    dlAnchorElem.click();
+    showToast("Barcha savollar JSON fayl sifatida yuklab olindi!");
+  };
+
+  const handleScrollToAuthor = () => {
+    const el = document.getElementById('section-creator');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const card = el.querySelector('.creator-card');
+      if (card) {
+        card.style.borderColor = 'var(--primary)';
+        card.style.boxShadow = '0 0 45px rgba(99, 102, 241, 0.6)';
+        setTimeout(() => {
+          card.style.borderColor = '';
+          card.style.boxShadow = '';
+        }, 1800);
+      }
+    }
+  };
+
+  const infoCount = questions.filter(q => q.category === 'informatika').length;
+  const logicCount = questions.filter(q => q.category === 'mantiq').length;
+  const playedCount = currentUser ? (currentUser.testsCount || 0) : 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="toast">
+          {toastMessage}
+        </div>
+      )}
+
+      {/* HEADER */}
+      <Header
+        currentUser={currentUser}
+        isAdmin={isAdmin}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenAuth={handleOpenAuth}
+        onOpenProfile={() => setIsProfileOpen(true)}
+        onOpenAdmin={() => handleSelectTab('admin')}
+        onScrollToAuthor={handleScrollToAuthor}
+      />
+
+      <main className="container" style={{ flex: 1, paddingBottom: '2rem' }}>
+        {/* HERO SECTION */}
+        <Hero
+          infoCount={infoCount}
+          logicCount={logicCount}
+          playedCount={playedCount}
+        />
+
+        {/* NAVIGATION TABS */}
+        <TabsNav
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          isAdmin={isAdmin}
+        />
+
+        {/* ACTIVE VIEW */}
+        {activeTab === 'home' && (
+          <QuizView
+            questions={questions}
+            currentUser={currentUser}
+            onUpdateUserStats={handleUpdateUserStats}
+            onOpenAuth={handleOpenAuth}
+            onShowToast={showToast}
+          />
+        )}
+
+        {activeTab === 'riddles' && (
+          <RiddlesView
+            questions={questions}
+            isAdmin={isAdmin}
+          />
+        )}
+
+        {activeTab === 'tournament' && (
+          <TournamentView
+            questions={questions}
+            currentUser={currentUser}
+            allUsers={allUsers}
+            onUpdateUserStats={handleUpdateUserStats}
+            onOpenAuth={handleOpenAuth}
+            onShowToast={showToast}
+          />
+        )}
+
+        {activeTab === 'leaderboard' && (
+          <LeaderboardView
+            allUsers={allUsers}
+            currentUser={currentUser}
+            onOpenAuth={handleOpenAuth}
+          />
+        )}
+
+        {activeTab === 'admin' && isAdmin && (
+          <AdminView
+            questions={questions}
+            allUsers={allUsers}
+            onOpenAddModal={handleOpenAddModal}
+            onOpenEditModal={handleOpenEditModal}
+            onDeleteQuestion={handleDeleteQuestion}
+            onResetQuestions={handleResetQuestions}
+            onExportQuestions={handleExportQuestions}
+            onDeleteUser={handleDeleteUser}
+            onLogoutAdmin={handleLogoutAdmin}
+            onShowToast={showToast}
+          />
+        )}
+
+        {/* AUTHOR CARD */}
+        <CreatorCard />
+      </main>
+
+      {/* FOOTER */}
+      <Footer onScrollToAuthor={handleScrollToAuthor} />
+
+      {/* MODALS */}
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        initialMode={authMode}
+        currentUser={currentUser}
+        isAdmin={isAdmin}
+        allUsers={allUsers}
+        onUserLogin={handleUserLogin}
+        onShowToast={showToast}
+      />
+
+      <ProfileModal
+        isOpen={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
+        currentUser={currentUser}
+        allUsers={allUsers}
+        onUpdateAvatar={handleUpdateAvatar}
+        onLogout={handleLogout}
+        onShowToast={showToast}
+      />
+
+      <QuestionModal
+        isOpen={isQuestionModalOpen}
+        onClose={() => setIsQuestionModalOpen(false)}
+        editingQuestion={editingQuestion}
+        onSaveQuestion={handleSaveQuestion}
+        onShowToast={showToast}
+      />
+    </div>
+  );
+}
