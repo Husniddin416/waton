@@ -47,7 +47,7 @@ export default function RiddlesView({ questions, isAdmin }) {
           >
             <option value="all">Barcha mavzular</option>
             <option value="mantiq">🧠 Mantiq</option>
-            <option value="informatika">💻 Informatika</option>
+            <option value="informatika">💻 IT &amp; Dasturlash</option>
           </select>
 
           <select
@@ -77,7 +77,7 @@ export default function RiddlesView({ questions, isAdmin }) {
               <div key={q.id} className="riddle-card">
                 <div className="riddle-meta">
                   <span className={`badge-tag ${q.category === 'informatika' ? 'badge-info' : 'badge-logic'}`}>
-                    {q.category === 'informatika' ? '💻 IT' : '🧠 Mantiq'}
+                    {q.category === 'informatika' ? '💻 IT & Dasturlash' : '🧠 Mantiq'}
                   </span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                     {q.subcategory}

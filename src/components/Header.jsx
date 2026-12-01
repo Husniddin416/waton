@@ -5,18 +5,33 @@ export default function Header({
   currentUser,
   isAdmin,
   theme,
+  siteConfig,
   onToggleTheme,
   onOpenAuth,
   onOpenProfile,
   onOpenAdmin,
   onScrollToAuthor
 }) {
+  const isImageIcon = siteConfig?.logoIcon && (
+    siteConfig.logoIcon.startsWith('data:') ||
+    siteConfig.logoIcon.startsWith('http') ||
+    siteConfig.logoIcon.startsWith('/')
+  );
+
   return (
     <header>
       <div className="container nav-wrap">
         <div className="logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <div className="logo-badge">⚡</div>
-          <span>Info<span style={{ color: 'var(--primary)' }}>Logik</span></span>
+          <div className="logo-badge" style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {isImageIcon ? (
+              <img src={siteConfig.logoIcon} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px' }} />
+            ) : (
+              siteConfig?.logoIcon || '⚡'
+            )}
+          </div>
+          <span>
+            {siteConfig?.logoText || 'InfoLogik'}
+          </span>
         </div>
 
         <div className="header-actions">
@@ -25,10 +40,14 @@ export default function Header({
             <div
               className="user-profile-badge"
               onClick={onOpenProfile}
-              title="Profilni ko'rish"
+              title="Profilni ko'rish va ma'lumotlarni o'zgartirish"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onOpenProfile(); }}
             >
               <UserAvatar user={currentUser} size="28px" />
               <span className="user-name-label">{currentUser.name}</span>
+              <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>✏️</span>
             </div>
           ) : (
             <button

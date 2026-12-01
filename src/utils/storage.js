@@ -7,6 +7,51 @@ export const DB_STORAGE_KEY = 'questions_db';
 export const ADMIN_PASS_KEY = 'infologik_admin_pass';
 export const TOURNAMENT_SCORES_KEY = 'infologik_tournament_scores';
 export const THEME_KEY = 'infologik_theme';
+export const CREATOR_INFO_KEY = 'infologik_creator_info';
+export const SITE_CONFIG_KEY = 'infologik_site_config';
+
+export const defaultCreatorInfo = {
+  name: "Muhammaddiyor",
+  role: "Full-Stack Dasturchi & Loyiha Muallifi",
+  desc: "Ushbu InfoLogik platformasi yoshlarning IT, zamonaviy dasturlash va mantiqiy tafakkurini yuksaltirish uchun maxsus ishlab chiqilgan. Sayt ishlashi, yangi savollar kiritish, hamkorlik yoki takliflar bo'yicha bevosita men bilan bog'lanishingiz mumkin.",
+  phone: "+998 88 981 02 06",
+  telegramUser: "@DevelopperMuhammad",
+  telegramChannel: "@dasturchilar_uchun_foydali",
+  photoUrl: "/author.jpg"
+};
+
+export const defaultSiteConfig = {
+  logoIcon: "⚡",
+  logoText: "InfoLogik"
+};
+
+export function getCreatorInfo() {
+  const data = localStorage.getItem(CREATOR_INFO_KEY);
+  if (data) {
+    try {
+      return { ...defaultCreatorInfo, ...JSON.parse(data) };
+    } catch (e) {}
+  }
+  return defaultCreatorInfo;
+}
+
+export function saveCreatorInfo(info) {
+  localStorage.setItem(CREATOR_INFO_KEY, JSON.stringify(info));
+}
+
+export function getSiteConfig() {
+  const data = localStorage.getItem(SITE_CONFIG_KEY);
+  if (data) {
+    try {
+      return { ...defaultSiteConfig, ...JSON.parse(data) };
+    } catch (e) {}
+  }
+  return defaultSiteConfig;
+}
+
+export function saveSiteConfig(config) {
+  localStorage.setItem(SITE_CONFIG_KEY, JSON.stringify(config));
+}
 
 export const defaultDemoUsers = [
   { id: 'usr_demo_1', name: 'Jasur Bekmurodov', phone: '+998 90 111 22 33', googleEmail: 'jasur.dev@gmail.com', joinedAt: '2026-11-01', testsCount: 15, totalCorrect: 85, totalPoints: 1750 },

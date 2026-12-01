@@ -27,6 +27,10 @@ import {
   setAdminAuth,
   getAllQuestions,
   saveAllQuestions,
+  getCreatorInfo,
+  saveCreatorInfo,
+  getSiteConfig,
+  saveSiteConfig,
   DB_STORAGE_KEY
 } from './utils/storage';
 
@@ -37,6 +41,10 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(isAdminLoggedIn);
   const [questions, setQuestions] = useState(getAllQuestions);
   const [activeTab, setActiveTab] = useState('home');
+
+  // Dynamic Site & Creator info
+  const [siteConfig, setSiteConfig] = useState(getSiteConfig);
+  const [creatorInfo, setCreatorInfo] = useState(getCreatorInfo);
 
   // Modals state
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -112,6 +120,14 @@ export default function App() {
   const handleUpdateAvatar = (base64) => {
     if (!currentUser) return;
     const updated = { ...currentUser, avatarBase64: base64 };
+    setCurrentUser(updated);
+    setCurrentUserState(updated);
+    setAllUsers(getAllUsers());
+  };
+
+  const handleUpdateProfile = (updatedData) => {
+    if (!currentUser) return;
+    const updated = { ...currentUser, ...updatedData };
     setCurrentUser(updated);
     setCurrentUserState(updated);
     setAllUsers(getAllUsers());
@@ -229,6 +245,16 @@ export default function App() {
     }
   };
 
+  const handleUpdateSiteConfig = (newConfig) => {
+    saveSiteConfig(newConfig);
+    setSiteConfig(newConfig);
+  };
+
+  const handleUpdateCreatorInfo = (newInfo) => {
+    saveCreatorInfo(newInfo);
+    setCreatorInfo(newInfo);
+  };
+
   const infoCount = questions.filter(q => q.category === 'informatika').length;
   const logicCount = questions.filter(q => q.category === 'mantiq').length;
   const playedCount = currentUser ? (currentUser.testsCount || 0) : 0;
@@ -247,6 +273,7 @@ export default function App() {
         currentUser={currentUser}
         isAdmin={isAdmin}
         theme={theme}
+        siteConfig={siteConfig}
         onToggleTheme={toggleTheme}
         onOpenAuth={handleOpenAuth}
         onOpenProfile={() => setIsProfileOpen(true)}
@@ -310,6 +337,10 @@ export default function App() {
           <AdminView
             questions={questions}
             allUsers={allUsers}
+            siteConfig={siteConfig}
+            onUpdateSiteConfig={handleUpdateSiteConfig}
+            creatorInfo={creatorInfo}
+            onUpdateCreatorInfo={handleUpdateCreatorInfo}
             onOpenAddModal={handleOpenAddModal}
             onOpenEditModal={handleOpenEditModal}
             onDeleteQuestion={handleDeleteQuestion}
@@ -322,11 +353,11 @@ export default function App() {
         )}
 
         {/* AUTHOR CARD */}
-        <CreatorCard />
+        <CreatorCard creatorInfo={creatorInfo} />
       </main>
 
       {/* FOOTER */}
-      <Footer onScrollToAuthor={handleScrollToAuthor} />
+      <Footer onScrollToAuthor={handleScrollToAuthor} creatorInfo={creatorInfo} />
 
       {/* MODALS */}
       <AuthModal
@@ -346,6 +377,7 @@ export default function App() {
         currentUser={currentUser}
         allUsers={allUsers}
         onUpdateAvatar={handleUpdateAvatar}
+        onUpdateProfile={handleUpdateProfile}
         onLogout={handleLogout}
         onShowToast={showToast}
       />

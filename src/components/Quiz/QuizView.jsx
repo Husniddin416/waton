@@ -149,7 +149,11 @@ export default function QuizView({
           >
             <div className="category-icon">🌟</div>
             <div className="category-title">Barcha savollar</div>
-            <div className="category-desc">Informatika va mantiqiy savollar aralash</div>
+            <div className="category-desc">IT, dasturlash va mantiqiy savollar aralash to'plami</div>
+            <div className="cat-footer">
+              <span>{selectedCategory === 'all' ? '✅ Tanlangan' : 'Hammasi aralash'}</span>
+              <span className="cat-btn">{selectedCategory === 'all' ? 'Faol' : 'Tanlash ➔'}</span>
+            </div>
           </div>
 
           <div
@@ -157,8 +161,12 @@ export default function QuizView({
             onClick={() => setSelectedCategory('informatika')}
           >
             <div className="category-icon">💻</div>
-            <div className="category-title">Informatika</div>
-            <div className="category-desc">Dasturlash, algoritmlar, tarmoqlar, kompyuter arxitekturasi</div>
+            <div className="category-title">IT &amp; Dasturlash</div>
+            <div className="category-desc">Dasturlash, algoritmlar, tarmoqlar, veb-texnologiyalar</div>
+            <div className="cat-footer">
+              <span>{selectedCategory === 'informatika' ? '✅ Tanlangan' : 'Dasturchilar uchun'}</span>
+              <span className="cat-btn">{selectedCategory === 'informatika' ? 'Faol' : 'Tanlash ➔'}</span>
+            </div>
           </div>
 
           <div
@@ -168,32 +176,40 @@ export default function QuizView({
             <div className="category-icon">🧠</div>
             <div className="category-title">Mantiqiy savollar</div>
             <div className="category-desc">Nostandart fikrlash, ketma-ketliklar, topqirlik testlari</div>
+            <div className="cat-footer">
+              <span>{selectedCategory === 'mantiq' ? '✅ Tanlangan' : 'Zukkolar uchun'}</span>
+              <span className="cat-btn">{selectedCategory === 'mantiq' ? 'Faol' : 'Tanlash ➔'}</span>
+            </div>
           </div>
         </div>
 
-        {/* Qiyinlik darajasi */}
+        {/* Qiyinlik darajasi (O'rtada va Katta) */}
         <div className="difficulty-wrap">
-          <h3>Qiyinlik darajasini tanlang:</h3>
+          <h3>🎯 Qiyinlik darajasini tanlang:</h3>
           <div className="diff-pills">
             <button
+              type="button"
               className={`diff-pill ${selectedDiff === 'all' ? 'active' : ''}`}
               onClick={() => setSelectedDiff('all')}
             >
               🌟 Aralash
             </button>
             <button
+              type="button"
               className={`diff-pill ${selectedDiff === 'oson' ? 'active' : ''}`}
               onClick={() => setSelectedDiff('oson')}
             >
               🟢 Oson (+10 ball)
             </button>
             <button
+              type="button"
               className={`diff-pill ${selectedDiff === 'orta' ? 'active' : ''}`}
               onClick={() => setSelectedDiff('orta')}
             >
               🟡 O'rta (+20 ball)
             </button>
             <button
+              type="button"
               className={`diff-pill ${selectedDiff === 'qiyin' ? 'active' : ''}`}
               onClick={() => setSelectedDiff('qiyin')}
             >
@@ -202,9 +218,9 @@ export default function QuizView({
           </div>
 
           <button
+            type="button"
             className="btn-primary"
             onClick={() => startQuiz(selectedCategory, selectedDiff)}
-            style={{ fontSize: '1.1rem', padding: '0.9rem 2.5rem', borderRadius: '50px' }}
           >
             🚀 Testni Boshlash
           </button>
@@ -224,7 +240,7 @@ export default function QuizView({
         <div className="quiz-topbar">
           <div>
             <span className="quiz-badge">
-              {currentQ.category === 'informatika' ? '💻 Informatika' : '🧠 Mantiq'}
+              {currentQ.category === 'informatika' ? '💻 IT & Dasturlash' : '🧠 Mantiq'}
             </span>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginLeft: '0.6rem' }}>
               {currentQ.subcategory} • <strong style={{ color: 'var(--primary)' }}>+{pts} ball</strong>

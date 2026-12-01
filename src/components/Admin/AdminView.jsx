@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import UserAvatar from '../UserAvatar';
 import { getAdminPassword, setAdminPassword } from '../../utils/storage';
 
 export default function AdminView({
   questions,
   allUsers,
+  siteConfig,
+  onUpdateSiteConfig,
+  creatorInfo,
+  onUpdateCreatorInfo,
   onOpenAddModal,
   onOpenEditModal,
   onDeleteQuestion,
@@ -14,7 +18,7 @@ export default function AdminView({
   onLogoutAdmin,
   onShowToast
 }) {
-  const [activeSubtab, setActiveSubtab] = useState('questions'); // 'questions' | 'users'
+  const [activeSubtab, setActiveSubtab] = useState('questions'); // 'questions' | 'users' | 'settings'
 
   // Questions filters
   const [qSearch, setQSearch] = useState('');
@@ -24,20 +28,125 @@ export default function AdminView({
   // Users filter
   const [userSearch, setUserSearch] = useState('');
 
-  const handleChangePassword = () => {
-    const currentPass = prompt("Amaldagi admin parolini kiriting:");
-    if (currentPass === null) return;
-    if (currentPass !== getAdminPassword()) {
-      alert("Amaldagi parol noto'g'ri kiritildi!");
+  // Password change form
+  const [oldPass, setOldPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+
+  // Site config form
+  const [logoIcon, setLogoIcon] = useState('⚡');
+  const [logoText, setLogoText] = useState('InfoLogik');
+  const logoFileInputRef = useRef(null);
+
+  // Creator info form
+  const [cName, setCName] = useState('Muhammaddiyor');
+  const [cRole, setCRole] = useState('Full-Stack Dasturchi & Loyiha Muallifi');
+  const [cDesc, setCDesc] = useState('');
+  const [cPhone, setCPhone] = useState('+998 88 981 02 06');
+  const [cTgUser, setCTgUser] = useState('@DevelopperMuhammad');
+  const [cTgChannel, setCTgChannel] = useState('@dasturchilar_uchun_foydali');
+  const [cPhoto, setCPhoto] = useState('/author.jpg');
+  const creatorFileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (siteConfig) {
+      setLogoIcon(siteConfig.logoIcon || '⚡');
+      setLogoText(siteConfig.logoText || 'InfoLogik');
+    }
+  }, [siteConfig]);
+
+  useEffect(() => {
+    if (creatorInfo) {
+      setCName(creatorInfo.name || 'Muhammaddiyor');
+      setCRole(creatorInfo.role || 'Full-Stack Dasturchi & Loyiha Muallifi');
+      setCDesc(creatorInfo.desc || '');
+      setCPhone(creatorInfo.phone || '+998 88 981 02 06');
+      setCTgUser(creatorInfo.telegramUser || '@DevelopperMuhammad');
+      setCTgChannel(creatorInfo.telegramChannel || '@dasturchilar_uchun_foydali');
+      setCPhoto(creatorInfo.photoUrl || '/author.jpg');
+    }
+  }, [creatorInfo]);
+
+  const handlePasswordSubmit = (e) => {
+    e.preventDefault();
+    if (oldPass !== getAdminPassword()) {
+      onShowToast("❌ Amaldagi admin paroli noto'g'ri kiritildi!");
       return;
     }
-    const newPass = prompt("Yangi admin parolini kiriting (kamida 4 ta belgi):");
-    if (!newPass || newPass.trim().length < 4) {
-      alert("Parol bekor qilindi yoki juda qisqa!");
+    if (newPass.trim().length < 4) {
+      onShowToast("❌ Yangi parol kamida 4 ta belgidan iborat bo'lishi kerak!");
       return;
     }
+    if (newPass !== confirmPass) {
+      onShowToast("❌ Yangi parollar bir-biriga mos kelmadi!");
+      return;
+    }
+
     setAdminPassword(newPass.trim());
-    onShowToast("Admin paroli muvaffaqiyatli o'zgartirildi!");
+    setOldPass('');
+    setNewPass('');
+    setConfirmPass('');
+    onShowToast("✅ Admin paroli muvaffaqiyatli yangilandi!");
+  };
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      onShowToast("❌ Logotip rasm hajmi 2MB dan katta bo'lmasin!");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      setLogoIcon(evt.target.result);
+      onShowToast("Logotip rasmi yuklandi. Saqlash tugmasini bosing.");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveSiteConfig = (e) => {
+    e.preventDefault();
+    const updated = {
+      logoIcon: logoIcon.trim() || '⚡',
+      logoText: logoText.trim() || 'InfoLogik'
+    };
+    onUpdateSiteConfig(updated);
+    onShowToast("✅ Sayt logotipi va ma'lumotlari yangilandi!");
+  };
+
+  const handleCreatorPhotoUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      onShowToast("❌ Rasm hajmi 3MB dan katta bo'lmasin!");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      setCPhoto(evt.target.result);
+      onShowToast("Yangi muallif rasmi yuklandi. Saqlash tugmasini bosing.");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveCreatorInfo = (e) => {
+    e.preventDefault();
+    if (!cName.trim()) {
+      onShowToast("❌ Muallif ismini kiriting!");
+      return;
+    }
+
+    const updated = {
+      name: cName.trim(),
+      role: cRole.trim(),
+      desc: cDesc.trim(),
+      phone: cPhone.trim(),
+      telegramUser: cTgUser.trim(),
+      telegramChannel: cTgChannel.trim(),
+      photoUrl: cPhoto
+    };
+    onUpdateCreatorInfo(updated);
+    onShowToast("✅ Muallif ma'lumotlari muvaffaqiyatli saqlandi!");
   };
 
   const getPoints = (diff) => {
@@ -67,20 +176,24 @@ export default function AdminView({
            (u.googleEmail && u.googleEmail.toLowerCase().includes(s));
   });
 
+  const isImageIcon = logoIcon && (
+    logoIcon.startsWith('data:') || logoIcon.startsWith('http') || logoIcon.startsWith('/')
+  );
+
   return (
     <div id="section-admin">
       <div className="admin-header">
         <div>
           <h2>⚙️ Boshqaruv Paneli (Admin)</h2>
-          <p>Savollar bazasini to'liq tahrirlash, yangi testlar qo'shish va foydalanuvchilar ro'yxatini nazorat qilish.</p>
+          <p>Savollar bazasi, sayt logotipi, muallif ma'lumotlari va foydalanuvchilarni to'liq nazorat qilish.</p>
         </div>
 
         <div className="admin-actions-bar">
           <button className="btn-primary" onClick={onOpenAddModal}>
             ➕ Yangi savol qo'shish
           </button>
-          <button className="btn-secondary" onClick={handleChangePassword}>
-            🔑 Parolni o'zgartirish
+          <button className="btn-secondary" onClick={() => setActiveSubtab('settings')}>
+            ⚙️ Sozlamalar &amp; Parol
           </button>
           <button className="btn-secondary" onClick={onExportQuestions}>
             📥 JSON yuklab olish
@@ -108,6 +221,12 @@ export default function AdminView({
         >
           👥 Foydalanuvchilar ({allUsers.length})
         </button>
+        <button
+          className={`admin-subtab-btn ${activeSubtab === 'settings' ? 'active' : ''}`}
+          onClick={() => setActiveSubtab('settings')}
+        >
+          🛠️ Sayt, Logo &amp; Muallif Sozlamalari
+        </button>
       </div>
 
       {/* SUBTAB 1: QUESTIONS */}
@@ -128,7 +247,7 @@ export default function AdminView({
               onChange={(e) => setQFilterCat(e.target.value)}
             >
               <option value="all">Barcha kategoriyalar</option>
-              <option value="informatika">💻 Informatika</option>
+              <option value="informatika">💻 IT &amp; Dasturlash</option>
               <option value="mantiq">🧠 Mantiq</option>
             </select>
 
@@ -152,8 +271,8 @@ export default function AdminView({
               <thead>
                 <tr>
                   <th style={{ width: '50px' }}>ID</th>
-                  <th style={{ width: '120px' }}>Kategoriya</th>
-                  <th style={{ width: '100px' }}>Turi</th>
+                  <th style={{ width: '130px' }}>Kategoriya</th>
+                  <th style={{ width: '90px' }}>Turi</th>
                   <th>Savol va javob</th>
                   <th style={{ width: '90px' }}>Qiyinlik</th>
                   <th style={{ width: '150px' }}>Amallar</th>
@@ -176,7 +295,7 @@ export default function AdminView({
                         <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>#{q.id}</td>
                         <td>
                           {q.category === 'informatika' ? (
-                            <span className="badge-tag badge-info">💻 IT</span>
+                            <span className="badge-tag badge-info">💻 IT &amp; Dasturlash</span>
                           ) : (
                             <span className="badge-tag badge-logic">🧠 Mantiq</span>
                           )}
@@ -319,6 +438,279 @@ export default function AdminView({
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* SUBTAB 3: SETTINGS (LOGO, CREATOR, PASSWORD) */}
+      {activeSubtab === 'settings' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1.5rem', marginTop: '1.5rem' }}>
+          
+          {/* SECTION 1: SAYT LOGOTIPI & I把它 (CHAQMOQ O'RNIGA) */}
+          <div className="card-box" style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '20px', padding: '1.8rem' }}>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span>⚡</span> Sayt Logotipi &amp; Ikonkasi
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.2rem' }}>
+              Yuqoridagi chaqmoq belgisi (⚡) o'rniga istalgan emoji yoki shaxsiy rasmingizni yuklang.
+            </p>
+
+            {/* Live Logo Preview */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.75rem 1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '12px', marginBottom: '1.2rem', border: '1px solid var(--card-border)' }}>
+              <div className="logo-badge" style={{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {isImageIcon ? (
+                  <img src={logoIcon} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px' }} />
+                ) : (
+                  logoIcon || '⚡'
+                )}
+              </div>
+              <span style={{ fontWeight: 800, fontSize: '1.2rem' }}>
+                {logoText}
+              </span>
+              <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--text-muted)' }}>Jonli ko'rinish</span>
+            </div>
+
+            <form onSubmit={handleSaveSiteConfig}>
+              <div className="form-group">
+                <label>Logotip Emojisi</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Masalan: ⚡, 🚀, 💻, 🧠, 🎯"
+                  value={isImageIcon ? '' : logoIcon}
+                  onChange={(e) => setLogoIcon(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Yoki Logotip uchun rasm yuklang (PNG, JPG, SVG)</label>
+                <input
+                  ref={logoFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={handleLogoUpload}
+                />
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ width: '100%', justifyContent: 'center', padding: '0.6rem' }}
+                  onClick={() => logoFileInputRef.current?.click()}
+                >
+                  🖼️ Kompyuterdan rasm tanlash
+                </button>
+                {isImageIcon && (
+                  <button
+                    type="button"
+                    className="btn-sm-danger"
+                    style={{ marginTop: '0.4rem', width: '100%' }}
+                    onClick={() => setLogoIcon('⚡')}
+                  >
+                    Rasmni bekor qilib chaqmoqqa (⚡) qaytarish
+                  </button>
+                )}
+              </div>
+
+              <div className="form-group">
+                <label>Sayt nomi (Headerdagi matn)</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="InfoLogik"
+                  value={logoText}
+                  onChange={(e) => setLogoText(e.target.value)}
+                  required
+                />
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                💾 Logotipni saqlash
+              </button>
+            </form>
+          </div>
+
+          {/* SECTION 2: ADMIN PAROLINI O'ZGARTIRISH */}
+          <div className="card-box" style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '20px', padding: '1.8rem' }}>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span>🔐</span> Admin Parolini O'zgartirish
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.2rem' }}>
+              Admin panelga kirish uchun maxfiy parolni shu yerda xavfsiz yangilang.
+            </p>
+
+            <form onSubmit={handlePasswordSubmit}>
+              <div className="form-group">
+                <label>Amaldagi admin paroli *</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Hozirgi parolni kiriting..."
+                  value={oldPass}
+                  onChange={(e) => setOldPass(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Yangi parol (kamida 4 ta belgi) *</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Yangi parolni kiriting..."
+                  value={newPass}
+                  onChange={(e) => setNewPass(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Yangi parolni tasdiqlang *</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Yangi parolni qayta kiriting..."
+                  value={confirmPass}
+                  onChange={(e) => setConfirmPass(e.target.value)}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn-primary"
+                style={{
+                  width: '100%',
+                  justifyContent: 'center',
+                  background: 'linear-gradient(135deg, #f59e0b, #ef4444)'
+                }}
+              >
+                🔑 Yangi parolni saqlash
+              </button>
+            </form>
+          </div>
+
+          {/* SECTION 3: MUALLIF / YARATUVCHI MA'LUMOTLARI VA RASMI */}
+          <div className="card-box" style={{ gridColumn: '1 / -1', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '20px', padding: '2rem' }}>
+            <h3 style={{ fontSize: '1.3rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span>👨‍💻</span> Yaratuvchi / Mas'ul Shaxs Ma'lumotlarini Yangilash
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+              Saytning pastki qismida chiqadigan muallif kartasidagi rasmni, ismni, unvonni va barcha aloqa havolalarini tahrirlang.
+            </p>
+
+            <form onSubmit={handleSaveCreatorInfo}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '1.5rem', alignItems: 'start', marginBottom: '1.5rem' }}>
+                
+                {/* Photo Preview & Upload */}
+                <div style={{ textAlign: 'center' }}>
+                  <img
+                    src={cPhoto}
+                    alt="Muallif rasmi"
+                    style={{
+                      width: '140px',
+                      height: '140px',
+                      objectFit: 'cover',
+                      borderRadius: '16px',
+                      border: '2px solid var(--primary)',
+                      boxShadow: '0 8px 20px rgba(0,0,0,0.5)',
+                      display: 'block',
+                      marginBottom: '0.6rem'
+                    }}
+                  />
+                  <input
+                    ref={creatorFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={handleCreatorPhotoUpload}
+                  />
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    style={{ fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+                    onClick={() => creatorFileInputRef.current?.click()}
+                  >
+                    📷 Rasmni o'zgartirish
+                  </button>
+                </div>
+
+                {/* Main creator fields */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
+                  <div className="form-group">
+                    <label>Muallif Ismi *</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={cName}
+                      onChange={(e) => setCName(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Kasbi / Unvoni</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={cRole}
+                      onChange={(e) => setCRole(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Telefon raqami</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={cPhone}
+                      onChange={(e) => setCPhone(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Telegram profili (@username)</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="@DevelopperMuhammad"
+                      value={cTgUser}
+                      onChange={(e) => setCTgUser(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                    <label>Telegram kanali (@kanal)</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="@dasturchilar_uchun_foydali"
+                      value={cTgChannel}
+                      onChange={(e) => setCTgChannel(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Muallif haqida tavsif / Mas'uliyat matni</label>
+                <textarea
+                  className="form-control"
+                  rows={3}
+                  value={cDesc}
+                  onChange={(e) => setCDesc(e.target.value)}
+                  placeholder="Loyiha va muallif haqida qisqacha ma'lumot..."
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="btn-primary"
+                style={{ padding: '0.8rem 2.5rem', fontSize: '1rem' }}
+              >
+                💾 Muallif ma'lumotlarini saqlash
+              </button>
+            </form>
+          </div>
+
         </div>
       )}
     </div>

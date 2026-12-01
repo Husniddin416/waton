@@ -127,7 +127,7 @@ export default function QuestionModal({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
-                <option value="informatika">💻 Informatika</option>
+                <option value="informatika">💻 IT &amp; Dasturlash</option>
                 <option value="mantiq">🧠 Mantiqiy savollar</option>
               </select>
             </div>

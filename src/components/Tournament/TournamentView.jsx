@@ -388,7 +388,7 @@ export default function TournamentView({
           <div className="quiz-panel" style={{ marginTop: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <span className="t-pts-badge">
-                {currentQ.category === 'informatika' ? '💻 Informatika' : '🧠 Mantiq'} • {currentQ.difficulty.toUpperCase()}
+                {currentQ.category === 'informatika' ? '💻 IT & Dasturlash' : '🧠 Mantiq'} • {currentQ.difficulty.toUpperCase()}
               </span>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                 ⚡ 10 soniyada javob bersangiz +50% bonus!
