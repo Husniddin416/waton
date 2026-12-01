@@ -8,8 +8,15 @@ import http.server
 import socketserver
 
 PORT = int(os.environ.get('PORT', 10000))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DIST_DIR = os.path.join(BASE_DIR, 'dist')
+SERVE_DIR = DIST_DIR if os.path.isdir(DIST_DIR) else BASE_DIR
+
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=SERVE_DIR, **kwargs)
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         self.send_header('Pragma', 'no-cache')
@@ -18,6 +25,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         print(f"[{self.address_string()}] {format % args}")
 
+
 with socketserver.TCPServer(("0.0.0.0", PORT), Handler) as httpd:
-    print(f"InfoLogik server ishga tushdi: http://0.0.0.0:{PORT}")
+    print(f"InfoLogik server ishga tushdi ({SERVE_DIR}): http://0.0.0.0:{PORT}")
     httpd.serve_forever()
