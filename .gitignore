@@ -8,7 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
+# dist Render Python serveri uchun GitHub'ga yuklanadi
 dist-ssr
 *.local
 
