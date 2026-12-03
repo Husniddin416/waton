@@ -30,7 +30,27 @@ export const defaultCreatorInfo = {
 
 export const defaultSiteConfig = {
   logoIcon: "⚡",
-  logoText: "InfoLogik"
+  logoText: "InfoLogik",
+  categories: {
+    all: {
+      icon: "🌟",
+      title: "Barcha savollar",
+      desc: "IT, dasturlash va mantiqiy savollar aralash to'plami",
+      tag: "Hammasi aralash"
+    },
+    informatika: {
+      icon: "💻",
+      title: "IT & Dasturlash",
+      desc: "Dasturlash, algoritmlar, tarmoqlar, veb-texnologiyalar",
+      tag: "Dasturchilar uchun"
+    },
+    mantiq: {
+      icon: "🧠",
+      title: "Mantiqiy savollar",
+      desc: "Nostandart fikrlash, ketma-ketliklar, topqirlik testlari",
+      tag: "Zukkolar uchun"
+    }
+  }
 };
 
 export function getCreatorInfo() {
@@ -56,7 +76,14 @@ export function getSiteConfig() {
     try {
       const parsed = JSON.parse(data);
       if (parsed && typeof parsed === 'object') {
-        return { ...defaultSiteConfig, ...parsed };
+        return {
+          ...defaultSiteConfig,
+          ...parsed,
+          categories: {
+            ...defaultSiteConfig.categories,
+            ...(parsed.categories || {})
+          }
+        };
       }
     } catch (e) {}
   }

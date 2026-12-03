@@ -301,6 +301,9 @@ export default function App() {
           <QuizView
             questions={questions}
             currentUser={currentUser}
+            isAdmin={isAdmin}
+            siteConfig={siteConfig}
+            onUpdateSiteConfig={handleUpdateSiteConfig}
             onUpdateUserStats={handleUpdateUserStats}
             onOpenAuth={handleOpenAuth}
             onShowToast={showToast}

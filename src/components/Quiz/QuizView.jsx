@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { playSound } from '../../utils/sound';
+import { defaultSiteConfig } from '../../utils/storage';
 
 export default function QuizView({
   questions,
   currentUser,
+  isAdmin,
+  siteConfig,
+  onUpdateSiteConfig,
   onUpdateUserStats,
   onOpenAuth,
   onShowToast
@@ -12,6 +16,53 @@ export default function QuizView({
   const [gameState, setGameState] = useState('select'); // 'select' | 'playing' | 'results'
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedDiff, setSelectedDiff] = useState('all');
+
+  // Admin category text editor state
+  const [editingCatKey, setEditingCatKey] = useState(null);
+  const [catForm, setCatForm] = useState({ icon: '', title: '', desc: '', tag: '' });
+
+  const categories = {
+    ...defaultSiteConfig.categories,
+    ...(siteConfig?.categories || {})
+  };
+
+  const openCategoryEditor = (e, key) => {
+    e.stopPropagation();
+    const target = categories[key] || defaultSiteConfig.categories[key];
+    setCatForm({
+      icon: target.icon || '',
+      title: target.title || '',
+      desc: target.desc || '',
+      tag: target.tag || ''
+    });
+    setEditingCatKey(key);
+  };
+
+  const handleSaveCategory = (e) => {
+    e.preventDefault();
+    if (!editingCatKey) return;
+    if (!catForm.title.trim()) {
+      onShowToast("❌ Sarlavhani kiriting!");
+      return;
+    }
+    const updatedConfig = {
+      ...(siteConfig || defaultSiteConfig),
+      categories: {
+        ...categories,
+        [editingCatKey]: {
+          icon: catForm.icon.trim() || defaultSiteConfig.categories[editingCatKey].icon,
+          title: catForm.title.trim(),
+          desc: catForm.desc.trim(),
+          tag: catForm.tag.trim()
+        }
+      }
+    };
+    if (onUpdateSiteConfig) {
+      onUpdateSiteConfig(updatedConfig);
+    }
+    setEditingCatKey(null);
+    onShowToast("✅ Bo'lim so'zlari muvaffaqiyatli yangilandi!");
+  };
 
   // Quiz active state
   const [quizList, setQuizList] = useState([]);
@@ -140,48 +191,116 @@ export default function QuizView({
 
   // 1. SELECTOR VIEW
   if (gameState === 'select') {
+    const categoryKeys = ['all', 'informatika', 'mantiq'];
+
     return (
       <div id="home-view">
         <div className="category-selector">
-          <div
-            className={`category-card ${selectedCategory === 'all' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('all')}
-          >
-            <div className="category-icon">🌟</div>
-            <div className="category-title">Barcha savollar</div>
-            <div className="category-desc">IT, dasturlash va mantiqiy savollar aralash to'plami</div>
-            <div className="cat-footer">
-              <span>{selectedCategory === 'all' ? '✅ Tanlangan' : 'Hammasi aralash'}</span>
-              <span className="cat-btn">{selectedCategory === 'all' ? 'Faol' : 'Tanlash ➔'}</span>
-            </div>
-          </div>
-
-          <div
-            className={`category-card ${selectedCategory === 'informatika' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('informatika')}
-          >
-            <div className="category-icon">💻</div>
-            <div className="category-title">IT &amp; Dasturlash</div>
-            <div className="category-desc">Dasturlash, algoritmlar, tarmoqlar, veb-texnologiyalar</div>
-            <div className="cat-footer">
-              <span>{selectedCategory === 'informatika' ? '✅ Tanlangan' : 'Dasturchilar uchun'}</span>
-              <span className="cat-btn">{selectedCategory === 'informatika' ? 'Faol' : 'Tanlash ➔'}</span>
-            </div>
-          </div>
-
-          <div
-            className={`category-card ${selectedCategory === 'mantiq' ? 'active' : ''}`}
-            onClick={() => setSelectedCategory('mantiq')}
-          >
-            <div className="category-icon">🧠</div>
-            <div className="category-title">Mantiqiy savollar</div>
-            <div className="category-desc">Nostandart fikrlash, ketma-ketliklar, topqirlik testlari</div>
-            <div className="cat-footer">
-              <span>{selectedCategory === 'mantiq' ? '✅ Tanlangan' : 'Zukkolar uchun'}</span>
-              <span className="cat-btn">{selectedCategory === 'mantiq' ? 'Faol' : 'Tanlash ➔'}</span>
-            </div>
-          </div>
+          {categoryKeys.map((key) => {
+            const cat = categories[key] || defaultSiteConfig.categories[key];
+            const isSelected = selectedCategory === key;
+            return (
+              <div
+                key={key}
+                className={`category-card ${isSelected ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(key)}
+              >
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className="btn-sm-edit cat-admin-edit-btn"
+                    onClick={(e) => openCategoryEditor(e, key)}
+                    title="So'zlarni tahrirlash (Admin)"
+                  >
+                    ✏️ Tahrirlash
+                  </button>
+                )}
+                <div className="category-icon">{cat.icon}</div>
+                <div className="category-title">{cat.title}</div>
+                <div className="category-desc">{cat.desc}</div>
+                <div className="cat-footer">
+                  <span>{isSelected ? '✅ Tanlangan' : cat.tag}</span>
+                  <span className="cat-btn">{isSelected ? 'Faol' : 'Tanlash ➔'}</span>
+                </div>
+              </div>
+            );
+          })}
         </div>
+
+        {/* ADMIN: KATEGORIYA SO'ZLARINI TAHRIRLASH MODALI */}
+        {isAdmin && editingCatKey && (
+          <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setEditingCatKey(null); }}>
+            <div className="modal-card" style={{ maxWidth: '460px' }}>
+              <div className="modal-header">
+                <h3>✏️ Bo'lim so'zlarini tahrirlash</h3>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  onClick={() => setEditingCatKey(null)}
+                  style={{ width: '34px', height: '34px' }}
+                >
+                  ✕
+                </button>
+              </div>
+              <form onSubmit={handleSaveCategory}>
+                <div className="form-group">
+                  <label>Ikonka / Emoji</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={catForm.icon}
+                    onChange={(e) => setCatForm(prev => ({ ...prev, icon: e.target.value }))}
+                    placeholder="🌟"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Sarlavha *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={catForm.title}
+                    onChange={(e) => setCatForm(prev => ({ ...prev, title: e.target.value }))}
+                    placeholder="Bo'lim nomi"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Tavsif matni</label>
+                  <textarea
+                    className="form-control"
+                    rows="3"
+                    value={catForm.desc}
+                    onChange={(e) => setCatForm(prev => ({ ...prev, desc: e.target.value }))}
+                    placeholder="Qisqacha izoh..."
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Pastki kichik yozuv</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={catForm.tag}
+                    onChange={(e) => setCatForm(prev => ({ ...prev, tag: e.target.value }))}
+                    placeholder="Masalan: Dasturchilar uchun"
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+                  <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                    💾 Saqlash
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setEditingCatKey(null)}
+                    style={{ flex: 1, justifyContent: 'center' }}
+                  >
+                    Bekor qilish
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Qiyinlik darajasi (O'rtada va Katta) */}
         <div className="difficulty-wrap">
