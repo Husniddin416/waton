@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AnimatedBackground from './components/AnimatedBackground';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import TabsNav from './components/TabsNav';
@@ -260,7 +261,8 @@ export default function App() {
   const playedCount = currentUser ? (currentUser.testsCount || 0) : 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', position: 'relative', zIndex: 1 }}>
+      <AnimatedBackground />
       {/* Toast Notification */}
       {toastMessage && (
         <div className="toast">
