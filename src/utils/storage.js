@@ -1,5 +1,13 @@
 import { initialQuestionsData } from '../data/questions';
 
+function safeSetItem(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (e) {
+    console.warn('localStorage saqlashda xatolik:', key, e);
+  }
+}
+
 export const USER_STORAGE_KEY = 'infologik_user_data';
 export const ALL_USERS_STORAGE_KEY = 'infologik_registered_users';
 export const ADMIN_AUTH_KEY = 'infologik_admin_auth';
@@ -29,28 +37,34 @@ export function getCreatorInfo() {
   const data = localStorage.getItem(CREATOR_INFO_KEY);
   if (data) {
     try {
-      return { ...defaultCreatorInfo, ...JSON.parse(data) };
+      const parsed = JSON.parse(data);
+      if (parsed && typeof parsed === 'object') {
+        return { ...defaultCreatorInfo, ...parsed };
+      }
     } catch (e) {}
   }
   return defaultCreatorInfo;
 }
 
 export function saveCreatorInfo(info) {
-  localStorage.setItem(CREATOR_INFO_KEY, JSON.stringify(info));
+  safeSetItem(CREATOR_INFO_KEY, JSON.stringify(info));
 }
 
 export function getSiteConfig() {
   const data = localStorage.getItem(SITE_CONFIG_KEY);
   if (data) {
     try {
-      return { ...defaultSiteConfig, ...JSON.parse(data) };
+      const parsed = JSON.parse(data);
+      if (parsed && typeof parsed === 'object') {
+        return { ...defaultSiteConfig, ...parsed };
+      }
     } catch (e) {}
   }
   return defaultSiteConfig;
 }
 
 export function saveSiteConfig(config) {
-  localStorage.setItem(SITE_CONFIG_KEY, JSON.stringify(config));
+  safeSetItem(SITE_CONFIG_KEY, JSON.stringify(config));
 }
 
 export const defaultDemoUsers = [
@@ -73,7 +87,8 @@ export function getCurrentUser() {
   const data = localStorage.getItem(USER_STORAGE_KEY);
   if (data) {
     try {
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
     } catch (e) {
       return null;
     }
@@ -109,15 +124,18 @@ export function getAllUsers() {
         const seenPhones = new Map();
 
         for (const u of users) {
+          if (!u || typeof u !== 'object') continue;
           const rawPhone = (u.phone || '').replace(/[\s\-\(\)]/g, '');
           if (!rawPhone) {
-            deduped.push(u);
+            deduped.push({ ...u, name: u.name || 'Foydalanuvchi' });
             continue;
           }
           if (seenPhones.has(rawPhone)) {
             const existingIdx = seenPhones.get(rawPhone);
             const prev = deduped[existingIdx];
-            const cleanName = u.name.replace(/\s*\(Admin\)/gi, '').trim() || prev.name.replace(/\s*\(Admin\)/gi, '').trim();
+            const cleanName = (u.name || '').replace(/\s*\(Admin\)/gi, '').trim()
+              || (prev.name || '').replace(/\s*\(Admin\)/gi, '').trim()
+              || 'Foydalanuvchi';
             const realPoints = (prev.totalPoints === 9999 ? u.totalPoints : (u.totalPoints === 9999 ? prev.totalPoints : Math.max(prev.totalPoints || 0, u.totalPoints || 0))) || 0;
 
             deduped[existingIdx] = {
@@ -151,7 +169,7 @@ export function getAllUsers() {
 }
 
 export function saveAllUsers(users) {
-  localStorage.setItem(ALL_USERS_STORAGE_KEY, JSON.stringify(users));
+  safeSetItem(ALL_USERS_STORAGE_KEY, JSON.stringify(users));
 }
 
 export function isAdminLoggedIn() {
@@ -178,7 +196,10 @@ export function getAllQuestions() {
   const stored = localStorage.getItem(DB_STORAGE_KEY);
   if (stored) {
     try {
-      return JSON.parse(stored);
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
     } catch (e) {
       console.error(e);
     }
@@ -188,7 +209,7 @@ export function getAllQuestions() {
 }
 
 export function saveAllQuestions(newList) {
-  localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(newList));
+  safeSetItem(DB_STORAGE_KEY, JSON.stringify(newList));
 }
 
 export function getTournamentScores() {
