@@ -1,13 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import UserAvatar from '../UserAvatar';
+import { getAdminPassword } from '../../utils/storage';
 
 export default function ProfileModal({
   isOpen,
   onClose,
   currentUser,
+  isAdmin,
   allUsers,
   onUpdateAvatar,
   onUpdateProfile,
+  onAdminLogin,
+  onOpenAdminPanel,
   onLogout,
   onShowToast
 }) {
@@ -16,6 +20,8 @@ export default function ProfileModal({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [showAdminInput, setShowAdminInput] = useState(false);
+  const [adminPassInput, setAdminPassInput] = useState('');
 
   useEffect(() => {
     if (currentUser) {
@@ -23,7 +29,27 @@ export default function ProfileModal({
       setPhone(currentUser.phone || '');
       setEmail(currentUser.googleEmail || '');
     }
+    if (!isOpen) {
+      setShowAdminInput(false);
+      setAdminPassInput('');
+    }
   }, [currentUser, isOpen]);
+
+  const handleAdminSubmit = (e) => {
+    e.preventDefault();
+    if (!adminPassInput) {
+      onShowToast("❌ Admin parolini kiriting!");
+      return;
+    }
+    if (adminPassInput !== getAdminPassword()) {
+      setAdminPassInput('');
+      onShowToast("❌ Admin paroli noto'g'ri!");
+      return;
+    }
+    setAdminPassInput('');
+    setShowAdminInput(false);
+    if (onAdminLogin) onAdminLogin();
+  };
 
   if (!isOpen || !currentUser) return null;
 
@@ -231,6 +257,73 @@ export default function ProfileModal({
             <div className="profile-stat-num">{myRank > 0 ? `#${myRank}` : '-'}</div>
             <div className="profile-stat-label">Reytingdagi o'rin</div>
           </div>
+        </div>
+
+        {/* ADMIN KIRISH BO'LIMI */}
+        <div style={{
+          marginTop: '1.2rem',
+          padding: '0.9rem 1rem',
+          borderRadius: '14px',
+          background: 'rgba(99, 102, 241, 0.07)',
+          border: '1px solid rgba(99, 102, 241, 0.25)'
+        }}>
+          {isAdmin ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#a5b4fc' }}>
+                👑 Admin rejimi faol
+              </span>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={onOpenAdminPanel}
+                style={{ padding: '0.45rem 1rem', fontSize: '0.85rem', borderRadius: '10px' }}
+              >
+                ⚙️ Admin Panelga o'tish
+              </button>
+            </div>
+          ) : !showAdminInput ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                🔐 Admin huquqi kerakmi?
+              </span>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowAdminInput(true)}
+                style={{ padding: '0.45rem 0.95rem', fontSize: '0.85rem', borderRadius: '10px' }}
+              >
+                👑 Admin parolini kiritish
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleAdminSubmit}>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.45rem', color: 'var(--text-secondary)' }}>
+                👑 Admin parolini kiriting:
+              </label>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <input
+                  type="password"
+                  className="form-control"
+                  value={adminPassInput}
+                  onChange={(e) => setAdminPassInput(e.target.value)}
+                  placeholder="Parol..."
+                  autoFocus
+                  style={{ flex: 1, padding: '0.55rem 0.85rem' }}
+                />
+                <button type="submit" className="btn-primary" style={{ padding: '0.55rem 1rem', fontSize: '0.88rem', borderRadius: '10px' }}>
+                  Kirish
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => { setShowAdminInput(false); setAdminPassInput(''); }}
+                  style={{ padding: '0.55rem 0.85rem', fontSize: '0.88rem', borderRadius: '10px' }}
+                >
+                  ✕
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
         {/* HARAKAT TUGMALARI */}

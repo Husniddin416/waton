@@ -162,6 +162,20 @@ export default function App() {
     showToast("Admin paneldan chiqildi.");
   };
 
+  const handleAdminLoginFromProfile = () => {
+    setAdminAuth(true);
+    setIsAdmin(true);
+    if (currentUser) {
+      const updated = { ...currentUser, isAdmin: true };
+      setCurrentUser(updated);
+      setCurrentUserState(updated);
+      setAllUsers(getAllUsers());
+    }
+    setIsProfileOpen(false);
+    setActiveTab('admin');
+    showToast("👑 Admin paneli ochildi!");
+  };
+
   const handleDeleteUser = (userId) => {
     const target = allUsers.find(u => u.id === userId);
     if (!target) return;
@@ -380,9 +394,15 @@ export default function App() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         currentUser={currentUser}
+        isAdmin={isAdmin}
         allUsers={allUsers}
         onUpdateAvatar={handleUpdateAvatar}
         onUpdateProfile={handleUpdateProfile}
+        onAdminLogin={handleAdminLoginFromProfile}
+        onOpenAdminPanel={() => {
+          setIsProfileOpen(false);
+          setActiveTab('admin');
+        }}
         onLogout={handleLogout}
         onShowToast={showToast}
       />

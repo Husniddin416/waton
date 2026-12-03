@@ -71,7 +71,7 @@ export default function RiddlesView({ questions, isAdmin }) {
         ) : (
           filtered.map(q => {
             const isHintOpen = openHints[q.id];
-            const isAnsOpen = isAdmin || openAnswers[q.id];
+            const isAnsOpen = isAdmin && openAnswers[q.id];
 
             return (
               <div key={q.id} className="riddle-card">
@@ -107,25 +107,25 @@ export default function RiddlesView({ questions, isAdmin }) {
                   </div>
                 )}
 
-                <div style={{ marginTop: 'auto' }}>
-                  {!isAdmin && (
+                {isAdmin && (
+                  <div style={{ marginTop: 'auto' }}>
                     <button
                       className="riddle-btn-ans"
                       onClick={() => toggleAnswer(q.id)}
                     >
-                      {isAnsOpen ? '👁️ Javobni yashirish' : '👁️ Yechim va javobni ko\'rish'}
+                      {isAnsOpen ? '👁️ Javobni yashirish' : '👁️ Yechim va javobni ko\'rish (Admin)'}
                     </button>
-                  )}
 
-                  {isAnsOpen && (
-                    <div className="riddle-answer-box">
-                      <div style={{ fontWeight: 800, color: 'var(--success)', marginBottom: '0.3rem' }}>
-                        🎯 To'liq yechim va javob:
+                    {isAnsOpen && (
+                      <div className="riddle-answer-box">
+                        <div style={{ fontWeight: 800, color: 'var(--success)', marginBottom: '0.3rem' }}>
+                          🎯 To'liq yechim va javob:
+                        </div>
+                        <p>{q.answer}</p>
                       </div>
-                      <p>{q.answer}</p>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })
