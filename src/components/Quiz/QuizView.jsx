@@ -11,6 +11,9 @@ export default function QuizView({
   onUpdateSiteConfig,
   onUpdateUserStats,
   onOpenAuth,
+  onOpenAddToTopic,
+  onOpenEditQuestion,
+  onDeleteQuestion,
   onShowToast
 }) {
   const [gameState, setGameState] = useState('select'); // 'select' | 'playing' | 'results'
@@ -20,6 +23,9 @@ export default function QuizView({
   // Admin category text editor state
   const [editingCatKey, setEditingCatKey] = useState(null);
   const [catForm, setCatForm] = useState({ icon: '', title: '', desc: '', tag: '' });
+
+  // Active topic modal for admin managing questions inside a topic
+  const [activeTopicModal, setActiveTopicModal] = useState(null);
 
   const categories = {
     ...defaultSiteConfig.categories,
@@ -112,6 +118,46 @@ export default function QuizView({
     setTimeLeft(30);
     setGameState('playing');
   };
+
+  const startTopicQuiz = (topicName) => {
+    if (!currentUser) {
+      onOpenAuth('user');
+      return;
+    }
+    const list = questions.filter(
+      q => q.type === 'quiz' && (q.subcategory || 'Umumiy') === topicName
+    );
+    if (list.length === 0) {
+      onShowToast("Ushbu mavzuda hozircha savollar yo'q!");
+      return;
+    }
+    setQuizList([...list]);
+    setCurrentIndex(0);
+    setScore(0);
+    setCorrectCount(0);
+    setWrongCount(0);
+    setIsAnswered(false);
+    setSelectedOption(null);
+    setTimeLeft(30);
+    setGameState('playing');
+  };
+
+  // Group quiz questions by topic (subcategory)
+  const topicGroupsMap = new Map();
+  questions
+    .filter(q => q.type === 'quiz')
+    .forEach(q => {
+      const topicName = (q.subcategory || '').trim() || 'Umumiy';
+      if (!topicGroupsMap.has(topicName)) {
+        topicGroupsMap.set(topicName, {
+          name: topicName,
+          category: q.category || 'informatika',
+          items: []
+        });
+      }
+      topicGroupsMap.get(topicName).items.push(q);
+    });
+  const topicGroups = Array.from(topicGroupsMap.values());
 
   // Timer logic for each question
   useEffect(() => {
@@ -344,6 +390,175 @@ export default function QuizView({
             🚀 Testni Boshlash
           </button>
         </div>
+
+        {/* MAVZU / DARSLAR BO'YICHA SAVOLLAR QATORI */}
+        {topicGroups.length > 0 && (
+          <section className="topics-section">
+            <div className="topics-section-header">
+              <div>
+                <h3>📚 Mavzular (Darslar) bo'yicha testlar</h3>
+                <p>Bitta dars yoki mavzuga oid savollar to'plamini tanlang</p>
+              </div>
+              {isAdmin && onOpenAddToTopic && (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => onOpenAddToTopic('', 'informatika')}
+                  style={{ padding: '0.6rem 1.15rem', fontSize: '0.9rem' }}
+                >
+                  ➕ Yangi mavzu / savol qo'shish
+                </button>
+              )}
+            </div>
+
+            <div className="topics-grid">
+              {topicGroups.map((group) => (
+                <div
+                  key={group.name}
+                  className="topic-card"
+                  onClick={() => startTopicQuiz(group.name)}
+                >
+                  <div className="topic-card-top">
+                    <span className="topic-cat-icon">
+                      {group.category === 'mantiq' ? '🧠' : '💻'}
+                    </span>
+                    <span className="topic-count-pill">
+                      {group.items.length} ta savol
+                    </span>
+                  </div>
+
+                  <div className="topic-card-title">{group.name}</div>
+
+                  <div className="topic-card-actions">
+                    <button
+                      type="button"
+                      className="cat-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startTopicQuiz(group.name);
+                      }}
+                    >
+                      🚀 Boshlash
+                    </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="btn-sm-edit"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveTopicModal(group.name);
+                        }}
+                        title="Mavzu ichiga kirib savol qo'shish yoki o'chirish"
+                      >
+                        📂 Ichiga kirish
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ADMIN: MAVZU ICHIDAGI SAVOLLAR MODALI (QO'SHISH / O'CHIRISH) */}
+        {isAdmin && activeTopicModal && (
+          <div
+            className="modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveTopicModal(null);
+            }}
+          >
+            <div className="modal-card" style={{ maxWidth: '640px' }}>
+              <div className="modal-header">
+                <h3>📂 Mavzu: {activeTopicModal}</h3>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  onClick={() => setActiveTopicModal(null)}
+                  style={{ width: '34px', height: '34px' }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
+                  Ushbu mavzudagi savollar ro'yxati
+                </span>
+                {onOpenAddToTopic && (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => {
+                      const sample = questions.find(q => (q.subcategory || 'Umumiy') === activeTopicModal);
+                      onOpenAddToTopic(activeTopicModal, sample?.category || 'informatika');
+                    }}
+                    style={{ padding: '0.55rem 1rem', fontSize: '0.88rem' }}
+                  >
+                    ➕ Shu mavzuga savol qo'shish
+                  </button>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '55vh', overflowY: 'auto' }}>
+                {questions
+                  .filter(q => q.type === 'quiz' && ((q.subcategory || '').trim() || 'Umumiy') === activeTopicModal)
+                  .map((q, idx) => (
+                    <div
+                      key={q.id}
+                      style={{
+                        background: 'rgba(255,255,255,0.03)',
+                        border: '1px solid var(--card-border)',
+                        borderRadius: '12px',
+                        padding: '0.9rem 1rem',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '0.75rem'
+                      }}
+                    >
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.25rem' }}>
+                          {idx + 1}. {q.question}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                          To'g'ri javob: <strong>{q.options?.[q.correctIndex]}</strong>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.45rem' }}>
+                        {onOpenEditQuestion && (
+                          <button
+                            type="button"
+                            className="btn-sm-edit"
+                            onClick={() => onOpenEditQuestion(q)}
+                            title="Tahrirlash"
+                          >
+                            ✏️
+                          </button>
+                        )}
+                        {onDeleteQuestion && (
+                          <button
+                            type="button"
+                            className="btn-sm-danger"
+                            onClick={() => onDeleteQuestion(q.id)}
+                            title="O'chirish"
+                          >
+                            🗑️
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                {questions.filter(q => q.type === 'quiz' && ((q.subcategory || '').trim() || 'Umumiy') === activeTopicModal).length === 0 && (
+                  <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1.5rem 0' }}>
+                    Bu mavzuda hozircha savollar qolmadi.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

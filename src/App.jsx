@@ -53,6 +53,7 @@ export default function App() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState(null);
+  const [defaultTopicForModal, setDefaultTopicForModal] = useState(null);
 
   // Background-only cosmic viewer mode
   const [bgOnlyMode, setBgOnlyMode] = useState(false);
@@ -197,11 +198,19 @@ export default function App() {
 
   const handleOpenAddModal = () => {
     setEditingQuestion(null);
+    setDefaultTopicForModal(null);
+    setIsQuestionModalOpen(true);
+  };
+
+  const handleOpenAddToTopic = (topicName, category = 'informatika') => {
+    setEditingQuestion(null);
+    setDefaultTopicForModal({ topic: topicName, category });
     setIsQuestionModalOpen(true);
   };
 
   const handleOpenEditModal = (q) => {
     setEditingQuestion(q);
+    setDefaultTopicForModal(null);
     setIsQuestionModalOpen(true);
   };
 
@@ -347,6 +356,9 @@ export default function App() {
             onUpdateSiteConfig={handleUpdateSiteConfig}
             onUpdateUserStats={handleUpdateUserStats}
             onOpenAuth={handleOpenAuth}
+            onOpenAddToTopic={handleOpenAddToTopic}
+            onOpenEditQuestion={handleOpenEditModal}
+            onDeleteQuestion={handleDeleteQuestion}
             onShowToast={showToast}
           />
         )}
@@ -436,6 +448,8 @@ export default function App() {
         isOpen={isQuestionModalOpen}
         onClose={() => setIsQuestionModalOpen(false)}
         editingQuestion={editingQuestion}
+        defaultTopic={defaultTopicForModal}
+        existingTopics={[...new Set(questions.map(q => q.subcategory).filter(Boolean))]}
         onSaveQuestion={handleSaveQuestion}
         onShowToast={showToast}
       />

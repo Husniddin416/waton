@@ -4,6 +4,8 @@ export default function QuestionModal({
   isOpen,
   onClose,
   editingQuestion,
+  defaultTopic = null,
+  existingTopics = [],
   onSaveQuestion,
   onShowToast
 }) {
@@ -40,8 +42,8 @@ export default function QuestionModal({
         setAnswer(editingQuestion.answer || '');
       }
     } else {
-      setCategory('informatika');
-      setSubcategory('');
+      setCategory(defaultTopic?.category || 'informatika');
+      setSubcategory(defaultTopic?.topic || '');
       setType('quiz');
       setDifficulty('oson');
       setQuestion('');
@@ -51,12 +53,11 @@ export default function QuestionModal({
       setHint('');
       setAnswer('');
     }
-  }, [editingQuestion, isOpen]);
+  }, [editingQuestion, defaultTopic, isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const saveAndProceed = (keepOpen = false) => {
     if (!question.trim()) {
       onShowToast("❌ Savol matnini kiriting!");
       return;
@@ -99,7 +100,22 @@ export default function QuestionModal({
       onSaveQuestion(qObj);
     }
 
-    onClose();
+    if (keepOpen && !editingQuestion) {
+      // Keep category & subcategory so admin can add more questions to the same topic
+      setQuestion('');
+      setOptions(['', '', '', '']);
+      setCorrectIndex(0);
+      setExplanation('');
+      setHint('');
+      setAnswer('');
+    } else {
+      onClose();
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    saveAndProceed(false);
   };
 
   const handleOptionChange = (idx, val) => {
@@ -132,14 +148,20 @@ export default function QuestionModal({
               </select>
             </div>
             <div className="form-group">
-              <label>Ichki mavzu (Subcategory)</label>
+              <label>Mavzu / Dars nomi (Guruh)</label>
               <input
                 type="text"
+                list="existing-topics-list"
                 className="form-control"
                 placeholder="Masalan: Algoritmlar"
                 value={subcategory}
                 onChange={(e) => setSubcategory(e.target.value)}
               />
+              <datalist id="existing-topics-list">
+                {existingTopics.map((t, i) => (
+                  <option key={i} value={t} />
+                ))}
+              </datalist>
             </div>
           </div>
 
@@ -288,13 +310,26 @@ export default function QuestionModal({
             </div>
           )}
 
-          <button
-            type="submit"
-            className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }}
-          >
-            💾 Saqlash
-          </button>
+          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+            <button
+              type="submit"
+              className="btn-primary"
+              style={{ flex: 1, justifyContent: 'center' }}
+            >
+              💾 Saqlash
+            </button>
+            {!editingQuestion && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => saveAndProceed(true)}
+                style={{ flex: 1, justifyContent: 'center', borderColor: 'var(--primary)', color: '#a5b4fc' }}
+                title="Saqlab, shu mavzuga keyingi savolni qo'shish"
+              >
+                ➕ Saqlash va yana qo'shish
+              </button>
+            )}
+          </div>
         </form>
       </div>
     </div>
