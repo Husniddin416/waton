@@ -54,6 +54,9 @@ export default function App() {
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState(null);
 
+  // Background-only cosmic viewer mode
+  const [bgOnlyMode, setBgOnlyMode] = useState(false);
+
   // Toast notification
   const [toastMessage, setToastMessage] = useState(null);
 
@@ -270,6 +273,15 @@ export default function App() {
     setCreatorInfo(newInfo);
   };
 
+  useEffect(() => {
+    if (!bgOnlyMode) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setBgOnlyMode(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [bgOnlyMode]);
+
   const infoCount = questions.filter(q => q.category === 'informatika').length;
   const logicCount = questions.filter(q => q.category === 'mantiq').length;
   const playedCount = currentUser ? (currentUser.testsCount || 0) : 0;
@@ -277,7 +289,20 @@ export default function App() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', position: 'relative', zIndex: 1 }}>
       <AnimatedBackground />
-      {/* Toast Notification */}
+
+      {/* Chekka burchakdagi faqat orqa fonni ko'rish tugmasi */}
+      <button
+        type="button"
+        className={`bg-only-toggle-btn ${bgOnlyMode ? 'active' : ''}`}
+        onClick={() => setBgOnlyMode(prev => !prev)}
+        title={bgOnlyMode ? "Saytga qaytish (ESC)" : "Oldindagi hamma narsani yashirib faqat koinot fonini ko'rish"}
+      >
+        {bgOnlyMode ? '🔙 Saytga qaytish' : '🌌 Fonni ko\'rish'}
+      </button>
+
+      {!bgOnlyMode && (
+        <>
+          {/* Toast Notification */}
       {toastMessage && (
         <div className="toast">
           {toastMessage}
@@ -414,6 +439,8 @@ export default function App() {
         onSaveQuestion={handleSaveQuestion}
         onShowToast={showToast}
       />
+        </>
+      )}
     </div>
   );
 }

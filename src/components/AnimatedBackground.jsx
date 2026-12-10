@@ -16,37 +16,69 @@ export default function AnimatedBackground() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const STAR_COUNT = Math.min(180, Math.max(90, Math.floor((width * height) / 10000)));
-    const starColors = ['#ffffff', '#dbeafe', '#e0e7ff', '#fef3c7', '#bae6fd'];
+    const getBhRadius = (w, h) => Math.max(82, Math.min(165, Math.min(w, h) * 0.21));
 
-    const stars = Array.from({ length: STAR_COUNT }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 1.6 + 0.4,
-      baseAlpha: Math.random() * 0.65 + 0.25,
-      twinkleSpeed: Math.random() * 0.03 + 0.01,
-      phase: Math.random() * Math.PI * 2,
-      driftX: (Math.random() - 0.5) * 0.12,
-      driftY: (Math.random() - 0.5) * 0.12,
-      color: starColors[Math.floor(Math.random() * starColors.length)]
-    }));
+    // Spawn stars strictly outside the black hole's outer halo zone
+    const spawnOuterStar = (w, h) => {
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const minDist = getBhRadius(w, h) * 2.45;
+      let x = Math.random() * w;
+      let y = Math.random() * h;
 
-    // Swirling accretion disk particles around the black hole
-    const DISK_PARTICLES = 90;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        const dx = x - cx;
+        const dy = y - cy;
+        if (Math.sqrt(dx * dx + dy * dy) >= minDist) break;
+        x = Math.random() * w;
+        y = Math.random() * h;
+      }
+
+      const starColors = ['#ffffff', '#fef3c7', '#fde68a', '#dbeafe', '#bae6fd'];
+      return {
+        x,
+        y,
+        r: Math.random() * 1.9 + 0.5,
+        baseAlpha: Math.random() * 0.65 + 0.3,
+        twinkleSpeed: Math.random() * 0.04 + 0.015,
+        phase: Math.random() * Math.PI * 2,
+        driftX: (Math.random() - 0.5) * 0.14,
+        driftY: (Math.random() - 0.5) * 0.14,
+        color: starColors[Math.floor(Math.random() * starColors.length)]
+      };
+    };
+
+    const STAR_COUNT = Math.min(180, Math.max(95, Math.floor((width * height) / 9500)));
+    const stars = Array.from({ length: STAR_COUNT }, () => spawnOuterStar(width, height));
+
+    // Luminous plasma streaks for the horizontal accretion disk & lensing halo
+    const DISK_PARTICLES = 150;
     const diskColors = [
-      'rgba(251, 191, 36, ',   // warm gold
-      'rgba(249, 115, 22, ',   // cosmic orange
-      'rgba(129, 140, 248, ',  // indigo
-      'rgba(56, 189, 248, ',   // cyan
-      'rgba(236, 72, 153, '    // magenta
+      'rgba(255, 247, 214, ', // bright cream white
+      'rgba(253, 224, 71, ',  // luminous gold
+      'rgba(251, 146, 60, ',  // warm orange
+      'rgba(245, 158, 11, ',  // amber
+      'rgba(254, 215, 170, '  // soft peach glow
     ];
 
     const diskParticles = Array.from({ length: DISK_PARTICLES }, (_, i) => ({
-      angle: (i / DISK_PARTICLES) * Math.PI * 2 + Math.random() * 0.5,
-      radiusRatio: 1.18 + Math.random() * 1.75,
-      speed: (0.004 + Math.random() * 0.008) * (1.5 / (1 + Math.random())),
-      size: Math.random() * 2.2 + 0.9,
+      angle: (i / DISK_PARTICLES) * Math.PI * 2 + Math.random() * 0.4,
+      radiusRatio: 1.18 + Math.random() * 2.15,
+      speed: (0.008 + Math.random() * 0.012) * (1.7 / (1 + Math.random() * 0.7)),
+      arcLen: 0.08 + Math.random() * 0.18,
+      width: Math.random() * 2.5 + 1.0,
       alpha: Math.random() * 0.55 + 0.35,
+      color: diskColors[i % diskColors.length]
+    }));
+
+    // Vertical lensing halo particles (curving over top & bottom)
+    const LENS_PARTICLES = 60;
+    const lensParticles = Array.from({ length: LENS_PARTICLES }, (_, i) => ({
+      angle: (i / LENS_PARTICLES) * Math.PI * 2,
+      radiusRatio: 1.08 + Math.random() * 0.42,
+      speed: 0.006 + Math.random() * 0.008,
+      width: Math.random() * 2.2 + 0.9,
+      alpha: Math.random() * 0.5 + 0.3,
       color: diskColors[i % diskColors.length]
     }));
 
@@ -63,13 +95,12 @@ export default function AnimatedBackground() {
       ctx.clearRect(0, 0, width, height);
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
-      // Black hole center gently floats
-      const baseRadius = Math.min(width, height) * 0.11;
-      const bhRadius = Math.max(46, Math.min(88, baseRadius));
-      const cx = width * 0.5 + (prefersReduced ? 0 : Math.sin(tick * 0.004) * 28);
-      const cy = height * 0.44 + (prefersReduced ? 0 : Math.cos(tick * 0.003) * 18);
+      const bhRadius = getBhRadius(width, height);
+      const cx = width * 0.5 + (prefersReduced ? 0 : Math.sin(tick * 0.0045) * 26);
+      const cy = height * 0.48 + (prefersReduced ? 0 : Math.cos(tick * 0.0035) * 16);
+      const exclusionDist = bhRadius * 2.45;
 
-      // 1. Twinkling Stars
+      // 1. Twinkling Stars (strictly outside black hole zone)
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         if (!prefersReduced) {
@@ -79,12 +110,22 @@ export default function AnimatedBackground() {
           if (s.x > width) s.x = 0;
           if (s.y < 0) s.y = height;
           if (s.y > height) s.y = 0;
+
+          // Keep stars outside the black hole circle
+          const dx = s.x - cx;
+          const dy = s.y - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < exclusionDist) {
+            const angle = Math.atan2(dy, dx);
+            s.x = cx + Math.cos(angle) * (exclusionDist + 10);
+            s.y = cy + Math.sin(angle) * (exclusionDist + 10);
+          }
         }
 
         const twinkle = prefersReduced
           ? 1
-          : 0.55 + 0.45 * Math.sin(tick * s.twinkleSpeed + s.phase);
-        const alpha = s.baseAlpha * twinkle * (isLight ? 0.35 : 1);
+          : 0.5 + 0.5 * Math.sin(tick * s.twinkleSpeed + s.phase);
+        const alpha = s.baseAlpha * twinkle * (isLight ? 0.38 : 1);
 
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -93,109 +134,133 @@ export default function AnimatedBackground() {
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle sparkle cross on larger stars
-        if (s.r > 1.5 && !isLight && twinkle > 0.85) {
+        // Bright starlight sparkle cross
+        if (s.r > 1.35 && !isLight && twinkle > 0.78) {
           ctx.strokeStyle = s.color;
-          ctx.lineWidth = 0.6;
+          ctx.lineWidth = 0.7;
           ctx.beginPath();
-          ctx.moveTo(s.x - s.r * 2.4, s.y);
-          ctx.lineTo(s.x + s.r * 2.4, s.y);
-          ctx.moveTo(s.x, s.y - s.r * 2.4);
-          ctx.lineTo(s.x, s.y + s.r * 2.4);
+          ctx.moveTo(s.x - s.r * 2.8, s.y);
+          ctx.lineTo(s.x + s.r * 2.8, s.y);
+          ctx.moveTo(s.x, s.y - s.r * 2.8);
+          ctx.lineTo(s.x, s.y + s.r * 2.8);
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      // 2. Outer Gravitational Lensing Glow
-      const outerGlow = ctx.createRadialGradient(cx, cy, bhRadius * 0.9, cx, cy, bhRadius * 3.8);
+      // 2. Massive Outer Cosmic Glow
+      const pulse = prefersReduced ? 1 : 1 + 0.04 * Math.sin(tick * 0.02);
+      const outerGlow = ctx.createRadialGradient(
+        cx,
+        cy,
+        bhRadius * 0.95,
+        cx,
+        cy,
+        bhRadius * 3.4 * pulse
+      );
       if (isLight) {
-        outerGlow.addColorStop(0, 'rgba(99, 102, 241, 0.2)');
-        outerGlow.addColorStop(0.45, 'rgba(56, 189, 248, 0.1)');
+        outerGlow.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+        outerGlow.addColorStop(0.4, 'rgba(99, 102, 241, 0.14)');
         outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       } else {
-        outerGlow.addColorStop(0, 'rgba(251, 146, 60, 0.35)');
-        outerGlow.addColorStop(0.28, 'rgba(99, 102, 241, 0.26)');
+        outerGlow.addColorStop(0, 'rgba(255, 220, 140, 0.42)');
+        outerGlow.addColorStop(0.28, 'rgba(249, 115, 22, 0.25)');
         outerGlow.addColorStop(0.6, 'rgba(139, 92, 246, 0.1)');
         outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       }
       ctx.fillStyle = outerGlow;
       ctx.beginPath();
-      ctx.arc(cx, cy, bhRadius * 3.8, 0, Math.PI * 2);
+      ctx.arc(cx, cy, bhRadius * 3.4 * pulse, 0, Math.PI * 2);
       ctx.fill();
 
-      // Tilt angle for the accretion disk
-      const diskTilt = 0.34;
-      const diskRot = -0.22;
+      const diskTilt = 0.22;
+      const diskRot = -0.14;
 
-      // 3. Back half of accretion disk (behind event horizon)
+      // 3. Gravitational Lensing Vertical Halo (Gargantua top & bottom arcs)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(diskRot);
+
+      for (let r = 1.12; r <= 1.46; r += 0.07) {
+        ctx.beginPath();
+        ctx.arc(0, 0, bhRadius * r, 0, Math.PI * 2);
+        const ringAlpha = isLight ? 0.14 : 0.28 - (r - 1.12) * 0.4;
+        ctx.strokeStyle = `rgba(253, 210, 120, ${Math.max(0.05, ringAlpha).toFixed(2)})`;
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < lensParticles.length; i++) {
+        const lp = lensParticles[i];
+        if (!prefersReduced) lp.angle += lp.speed;
+        const r = bhRadius * lp.radiusRatio;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, lp.angle, lp.angle + 0.18);
+        ctx.strokeStyle = `${lp.color}${(lp.alpha * (isLight ? 0.35 : 0.85)).toFixed(2)})`;
+        ctx.lineWidth = lp.width;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Back half of horizontal accretion disk (behind event horizon)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(diskRot);
       for (let i = 0; i < diskParticles.length; i++) {
         const p = diskParticles[i];
-        if (!prefersReduced) {
-          p.angle += p.speed;
-        }
+        if (!prefersReduced) p.angle += p.speed;
         const sinA = Math.sin(p.angle);
-        if (sinA >= 0) continue; // front half drawn after black hole core
+        if (sinA >= 0) continue;
 
         const rx = bhRadius * p.radiusRatio;
         const ry = rx * diskTilt;
-        const lx = Math.cos(p.angle) * rx;
-        const ly = sinA * ry;
-
-        const px = cx + lx * Math.cos(diskRot) - ly * Math.sin(diskRot);
-        const py = cy + lx * Math.sin(diskRot) + ly * Math.cos(diskRot);
-
         ctx.beginPath();
-        ctx.arc(px, py, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.color}${(p.alpha * (isLight ? 0.35 : 0.75)).toFixed(2)})`;
-        ctx.fill();
+        ctx.ellipse(0, 0, rx, ry, 0, p.angle, p.angle + p.arcLen);
+        ctx.strokeStyle = `${p.color}${(p.alpha * (isLight ? 0.3 : 0.72)).toFixed(2)})`;
+        ctx.lineWidth = p.width;
+        ctx.stroke();
       }
+      ctx.restore();
 
-      // 4. Photon Ring + Event Horizon (Black Hole Core)
+      // 5. Event Horizon (Pure Black Core + Bright Photon Ring)
       ctx.save();
-      // Glowing photon ring
       ctx.beginPath();
-      ctx.arc(cx, cy, bhRadius * 1.05, 0, Math.PI * 2);
-      ctx.strokeStyle = isLight ? 'rgba(99, 102, 241, 0.45)' : 'rgba(251, 191, 36, 0.75)';
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = isLight ? '#6366f1' : '#f59e0b';
-      ctx.shadowBlur = 18;
+      ctx.arc(cx, cy, bhRadius * 1.03, 0, Math.PI * 2);
+      ctx.strokeStyle = isLight ? 'rgba(245, 158, 11, 0.7)' : 'rgba(255, 245, 210, 0.92)';
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 24;
       ctx.stroke();
       ctx.restore();
 
-      // Pure black center (Event Horizon)
-      const coreGrad = ctx.createRadialGradient(cx, cy, bhRadius * 0.2, cx, cy, bhRadius);
-      if (isLight) {
-        coreGrad.addColorStop(0, 'rgba(15, 23, 42, 0.88)');
-        coreGrad.addColorStop(0.85, 'rgba(30, 41, 59, 0.8)');
-        coreGrad.addColorStop(1, 'rgba(99, 102, 241, 0.35)');
-      } else {
-        coreGrad.addColorStop(0, '#000000');
-        coreGrad.addColorStop(0.82, '#02040a');
-        coreGrad.addColorStop(1, 'rgba(251, 146, 60, 0.25)');
-      }
+      const coreGrad = ctx.createRadialGradient(cx, cy, bhRadius * 0.25, cx, cy, bhRadius);
+      coreGrad.addColorStop(0, '#000000');
+      coreGrad.addColorStop(0.88, '#020308');
+      coreGrad.addColorStop(1, 'rgba(251, 191, 36, 0.22)');
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, bhRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // 5. Front half of accretion disk (sweeping in front of the black hole)
+      // 6. Front half of horizontal accretion disk (bright luminous bands sweeping across the front)
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(diskRot);
-      // Soft glowing ellipse band
-      ctx.beginPath();
-      ctx.ellipse(0, 0, bhRadius * 2.15, bhRadius * 2.15 * diskTilt, 0, 0, Math.PI);
-      ctx.strokeStyle = isLight ? 'rgba(99, 102, 241, 0.22)' : 'rgba(251, 191, 36, 0.26)';
-      ctx.lineWidth = 6;
-      ctx.stroke();
 
-      ctx.beginPath();
-      ctx.ellipse(0, 0, bhRadius * 1.55, bhRadius * 1.55 * diskTilt, 0, 0, Math.PI);
-      ctx.strokeStyle = isLight ? 'rgba(56, 189, 248, 0.22)' : 'rgba(129, 140, 248, 0.3)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
+      const frontBands = [
+        { mult: 1.45, width: 10, alpha: 0.32, color: '255, 243, 196' },
+        { mult: 1.85, width: 8, alpha: 0.28, color: '251, 191, 36' },
+        { mult: 2.35, width: 6, alpha: 0.2, color: '249, 115, 22' },
+        { mult: 2.85, width: 4, alpha: 0.14, color: '251, 146, 60' }
+      ];
+
+      for (const band of frontBands) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bhRadius * band.mult, bhRadius * band.mult * diskTilt, 0, 0, Math.PI);
+        ctx.strokeStyle = `rgba(${band.color}, ${(isLight ? band.alpha * 0.45 : band.alpha).toFixed(2)})`;
+        ctx.lineWidth = band.width;
+        ctx.stroke();
+      }
 
       for (let i = 0; i < diskParticles.length; i++) {
         const p = diskParticles[i];
@@ -204,17 +269,13 @@ export default function AnimatedBackground() {
 
         const rx = bhRadius * p.radiusRatio;
         const ry = rx * diskTilt;
-        const lx = Math.cos(p.angle) * rx;
-        const ly = sinA * ry;
-
-        const px = cx + lx * Math.cos(diskRot) - ly * Math.sin(diskRot);
-        const py = cy + lx * Math.sin(diskRot) + ly * Math.cos(diskRot);
-
         ctx.beginPath();
-        ctx.arc(px, py, p.size * 1.15, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.color}${(p.alpha * (isLight ? 0.45 : 0.95)).toFixed(2)})`;
-        ctx.fill();
+        ctx.ellipse(0, 0, rx, ry, 0, p.angle, p.angle + p.arcLen);
+        ctx.strokeStyle = `${p.color}${(p.alpha * (isLight ? 0.45 : 0.98)).toFixed(2)})`;
+        ctx.lineWidth = p.width * 1.25;
+        ctx.stroke();
       }
+      ctx.restore();
 
       if (!prefersReduced) {
         animationFrameId = requestAnimationFrame(draw);
@@ -233,7 +294,6 @@ export default function AnimatedBackground() {
     <div className="animated-bg" aria-hidden="true">
       <div className="bg-orb bg-orb-1" />
       <div className="bg-orb bg-orb-2" />
-      <div className="bg-orb bg-orb-3" />
       <canvas ref={canvasRef} className="bg-canvas" />
     </div>
   );
