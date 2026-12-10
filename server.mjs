@@ -6,8 +6,152 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Load local .env file if present (without external dependencies)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  const lines = fs.readFileSync(envPath, 'utf-8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    const val = trimmed.slice(eqIdx + 1).trim();
+    if (key && !(key in process.env)) {
+      process.env[key] = val;
+    }
+  }
+}
+
 const PORT = Number(process.env.PORT) || 10000;
 const DIST_DIR = path.join(__dirname, 'dist');
+const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
+const BOT_USERNAME = (process.env.BOT_USERNAME || 'Wqut_bot').trim();
+
+// code -> { code, phone, name, telegramId, username, expiresAt }
+const pendingCodes = new Map();
+
+function cleanupExpiredCodes() {
+  const now = Date.now();
+  for (const [k, v] of pendingCodes.entries()) {
+    if (v.expiresAt <= now) {
+      pendingCodes.delete(k);
+    }
+  }
+}
+
+function formatPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.startsWith('998') && digits.length === 12) {
+    return `+${digits.slice(0, 3)} ${digits.slice(3, 5)} ${digits.slice(5, 8)} ${digits.slice(8, 10)} ${digits.slice(10, 12)}`;
+  }
+  return digits ? `+${digits}` : '';
+}
+
+function generateUniqueCode() {
+  for (let i = 0; i < 20; i++) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    if (!pendingCodes.has(code)) return code;
+  }
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+async function tgApi(method, payload) {
+  if (!BOT_TOKEN) return null;
+  const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload || {})
+  });
+  return res.json();
+}
+
+async function handleTelegramUpdate(update) {
+  const msg = update?.message;
+  if (!msg || !msg.chat) return;
+  const chatId = msg.chat.id;
+
+  if (msg.contact) {
+    if (msg.contact.user_id && msg.from && msg.contact.user_id !== msg.from.id) {
+      await tgApi('sendMessage', {
+        chat_id: chatId,
+        text: "❌ Iltimos, faqat o'zingizning telefon raqamingizni yuboring!"
+      });
+      return;
+    }
+
+    cleanupExpiredCodes();
+    const phone = formatPhone(msg.contact.phone_number);
+    const fullName = [msg.contact.first_name, msg.contact.last_name]
+      .filter(Boolean)
+      .join(' ')
+      .trim() || msg.from?.first_name || 'Foydalanuvchi';
+    const code = generateUniqueCode();
+
+    pendingCodes.set(code, {
+      code,
+      phone,
+      name: fullName,
+      telegramId: msg.from?.id || chatId,
+      username: msg.from?.username ? `@${msg.from.username}` : null,
+      expiresAt: Date.now() + 10 * 60 * 1000
+    });
+
+    await tgApi('sendMessage', {
+      chat_id: chatId,
+      text:
+        `✅ Raqamingiz tasdiqlandi: ${phone}\n\n` +
+        `🔐 InfoLogik saytiga kirish kodingiz:\n` +
+        `👉 <code>${code}</code>\n\n` +
+        `Ushbu 6 xonali kodni saytga qaytib kiriting (kod 10 daqiqa amal qiladi).`,
+      parse_mode: 'HTML',
+      reply_markup: { remove_keyboard: true }
+    });
+    return;
+  }
+
+  // /start or any other message -> ask for phone contact
+  await tgApi('sendMessage', {
+    chat_id: chatId,
+    text:
+      `👋 Assalomu alaykum, ${msg.from?.first_name || "do'st"}!\n\n` +
+      `InfoLogik saytiga kirish uchun quyidagi tugma orqali telefon raqamingizni yuboring — sizga bir martalik kirish kodi beriladi:`,
+    reply_markup: {
+      keyboard: [
+        [{ text: '📱 Telefon raqamni yuborish', request_contact: true }]
+      ],
+      resize_keyboard: true,
+      one_time_keyboard: true
+    }
+  });
+}
+
+let pollingOffset = 0;
+async function pollTelegram() {
+  if (!BOT_TOKEN) {
+    console.log('⚠️ BOT_TOKEN topilmadi — Telegram bot polling o‘chiq.');
+    return;
+  }
+  console.log(`🤖 Telegram bot (@${BOT_USERNAME}) ulandi va xabarlarni kutmoqda...`);
+  while (true) {
+    try {
+      const data = await tgApi('getUpdates', {
+        offset: pollingOffset,
+        timeout: 25,
+        allowed_updates: ['message']
+      });
+      if (data?.ok && Array.isArray(data.result)) {
+        for (const upd of data.result) {
+          pollingOffset = Math.max(pollingOffset, upd.update_id + 1);
+          await handleTelegramUpdate(upd);
+        }
+      }
+    } catch (err) {
+      console.error('Telegram polling xatosi:', err?.message || err);
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -24,8 +168,77 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2'
 };
 
-const server = http.createServer((req, res) => {
+function sendJson(res, status, obj) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
+  res.end(JSON.stringify(obj));
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 64 * 1024) {
+        reject(new Error('Body too large'));
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+
+  if (req.method === 'GET' && urlPath === '/api/auth/bot-info') {
+    return sendJson(res, 200, {
+      ok: true,
+      botUsername: BOT_USERNAME,
+      botActive: Boolean(BOT_TOKEN)
+    });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/auth/verify-code') {
+    try {
+      cleanupExpiredCodes();
+      const body = await readJsonBody(req);
+      const code = String(body.code || '').replace(/\s+/g, '');
+      if (!code) {
+        return sendJson(res, 400, { ok: false, error: 'Iltimos, botdan kelgan kodni kiriting!' });
+      }
+      const entry = pendingCodes.get(code);
+      if (!entry) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: "Kod noto'g'ri yoki muddati tugagan. Botdan qayta kod oling."
+        });
+      }
+      pendingCodes.delete(code);
+      const customName = String(body.customName || '').trim();
+      return sendJson(res, 200, {
+        ok: true,
+        user: {
+          name: customName || entry.name,
+          phone: entry.phone,
+          telegramId: entry.telegramId,
+          telegramUsername: entry.username
+        }
+      });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: "Noto'g'ri so'rov." });
+    }
+  }
+
+  // Static files from dist/
   let safePath = path.normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, '');
   if (safePath === '/' || safePath === '\\') {
     safePath = 'index.html';
@@ -57,4 +270,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`InfoLogik server ishga tushdi: http://0.0.0.0:${PORT}`);
+  pollTelegram();
 });

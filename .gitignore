@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 # dist Render Python serveri uchun GitHub'ga yuklanadi
 dist-ssr
+.env
 *.local
 
 # Editor directories and files
