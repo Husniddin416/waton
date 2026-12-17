@@ -25,8 +25,49 @@ if (fs.existsSync(envPath)) {
 
 const PORT = Number(process.env.PORT) || 10000;
 const DIST_DIR = path.join(__dirname, 'dist');
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const BOT_USERNAME = (process.env.BOT_USERNAME || 'Wqut_bot').trim();
+
+// Shared server database (synced across all users & devices)
+let dbState = {
+  users: [],
+  questions: null,
+  siteConfig: null,
+  creatorInfo: null
+};
+
+function loadDbFromDisk() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
+      if (parsed && typeof parsed === 'object') {
+        dbState = {
+          users: Array.isArray(parsed.users) ? parsed.users : [],
+          questions: Array.isArray(parsed.questions) ? parsed.questions : null,
+          siteConfig: parsed.siteConfig && typeof parsed.siteConfig === 'object' ? parsed.siteConfig : null,
+          creatorInfo: parsed.creatorInfo && typeof parsed.creatorInfo === 'object' ? parsed.creatorInfo : null
+        };
+      }
+    }
+  } catch (e) {
+    console.warn('db.json o‘qishda xatolik:', e.message);
+  }
+}
+
+function saveDbToDisk() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(DB_FILE, JSON.stringify(dbState), 'utf-8');
+  } catch (e) {
+    console.warn('db.json saqlashda xatolik:', e.message);
+  }
+}
+
+loadDbFromDisk();
 
 // code -> { code, phone, name, telegramId, username, expiresAt }
 const pendingCodes = new Map();
@@ -181,7 +222,7 @@ function readJsonBody(req) {
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 64 * 1024) {
+      if (raw.length > 6 * 1024 * 1024) {
         reject(new Error('Body too large'));
       }
     });
@@ -198,6 +239,74 @@ function readJsonBody(req) {
 
 const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+
+  if (req.method === 'GET' && urlPath === '/api/state') {
+    return sendJson(res, 200, { ok: true, state: dbState });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/users/upsert') {
+    try {
+      const body = await readJsonBody(req);
+      const user = body?.user;
+      if (!user || typeof user !== 'object' || !user.id) {
+        return sendJson(res, 400, { ok: false, error: 'Invalid user' });
+      }
+      const cleanPhone = String(user.phone || '').replace(/[\s\-\(\)]/g, '');
+      const idx = dbState.users.findIndex(
+        u => u.id === user.id || (cleanPhone && String(u.phone || '').replace(/[\s\-\(\)]/g, '') === cleanPhone)
+      );
+      if (idx !== -1) {
+        dbState.users[idx] = { ...dbState.users[idx], ...user };
+      } else {
+        dbState.users.push(user);
+      }
+      saveDbToDisk();
+      return sendJson(res, 200, { ok: true, users: dbState.users });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: 'Failed to upsert user' });
+    }
+  }
+
+  if (req.method === 'DELETE' && urlPath.startsWith('/api/users/')) {
+    const userId = decodeURIComponent(urlPath.slice('/api/users/'.length));
+    dbState.users = dbState.users.filter(u => u.id !== userId);
+    saveDbToDisk();
+    return sendJson(res, 200, { ok: true, users: dbState.users });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/questions/sync') {
+    try {
+      const body = await readJsonBody(req);
+      if (!Array.isArray(body?.questions)) {
+        return sendJson(res, 400, { ok: false, error: 'questions array required' });
+      }
+      dbState.questions = body.questions;
+      saveDbToDisk();
+      return sendJson(res, 200, { ok: true, questions: dbState.questions });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: 'Failed to sync questions' });
+    }
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/config/sync') {
+    try {
+      const body = await readJsonBody(req);
+      if (body.siteConfig && typeof body.siteConfig === 'object') {
+        dbState.siteConfig = body.siteConfig;
+      }
+      if (body.creatorInfo && typeof body.creatorInfo === 'object') {
+        dbState.creatorInfo = body.creatorInfo;
+      }
+      saveDbToDisk();
+      return sendJson(res, 200, {
+        ok: true,
+        siteConfig: dbState.siteConfig,
+        creatorInfo: dbState.creatorInfo
+      });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: 'Failed to sync config' });
+    }
+  }
 
   if (req.method === 'GET' && urlPath === '/api/auth/bot-info') {
     return sendJson(res, 200, {

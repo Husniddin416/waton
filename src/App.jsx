@@ -32,7 +32,12 @@ import {
   saveCreatorInfo,
   getSiteConfig,
   saveSiteConfig,
-  DB_STORAGE_KEY
+  DB_STORAGE_KEY,
+  fetchServerState,
+  syncUserToServer,
+  deleteUserFromServer,
+  syncQuestionsToServer,
+  syncConfigToServer
 } from './utils/storage';
 
 export default function App() {
@@ -79,6 +84,54 @@ export default function App() {
     setStoredTheme(theme);
   }, [theme]);
 
+  // Sync shared data (users, questions, siteConfig, creatorInfo) with server
+  useEffect(() => {
+    let active = true;
+
+    const pullState = async () => {
+      const state = await fetchServerState();
+      if (!active || !state) return;
+
+      if (Array.isArray(state.users)) {
+        const cleaned = state.users.filter(
+          u => u && typeof u === 'object' && !(typeof u.id === 'string' && u.id.startsWith('usr_demo_'))
+        );
+        saveAllUsers(cleaned);
+        setAllUsers(cleaned);
+      }
+
+      if (Array.isArray(state.questions)) {
+        saveAllQuestions(state.questions);
+        setQuestions(state.questions);
+      } else {
+        // First time server boot: seed server with initial questions
+        syncQuestionsToServer(getAllQuestions());
+      }
+
+      if (state.siteConfig && typeof state.siteConfig === 'object') {
+        saveSiteConfig(state.siteConfig);
+        setSiteConfig(state.siteConfig);
+      }
+
+      if (state.creatorInfo && typeof state.creatorInfo === 'object') {
+        saveCreatorInfo(state.creatorInfo);
+        setCreatorInfo(state.creatorInfo);
+      }
+    };
+
+    pullState();
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pullState();
+      }
+    }, 8000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
+
   const toggleTheme = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
@@ -117,6 +170,12 @@ export default function App() {
     setCurrentUserState(user);
     setIsAdmin(adminStatus);
     setAllUsers(getAllUsers());
+    syncUserToServer(user).then((srvUsers) => {
+      if (srvUsers) {
+        saveAllUsers(srvUsers);
+        setAllUsers(srvUsers);
+      }
+    });
     if (adminStatus) {
       setActiveTab('admin');
     }
@@ -128,6 +187,7 @@ export default function App() {
     setCurrentUser(updated);
     setCurrentUserState(updated);
     setAllUsers(getAllUsers());
+    syncUserToServer(updated);
   };
 
   const handleUpdateProfile = (updatedData) => {
@@ -136,6 +196,7 @@ export default function App() {
     setCurrentUser(updated);
     setCurrentUserState(updated);
     setAllUsers(getAllUsers());
+    syncUserToServer(updated);
   };
 
   const handleUpdateUserStats = (stats) => {
@@ -144,6 +205,7 @@ export default function App() {
     setCurrentUser(updated);
     setCurrentUserState(updated);
     setAllUsers(getAllUsers());
+    syncUserToServer(updated);
   };
 
   const handleLogout = () => {
@@ -174,6 +236,7 @@ export default function App() {
       setCurrentUser(updated);
       setCurrentUserState(updated);
       setAllUsers(getAllUsers());
+      syncUserToServer(updated);
     }
     setIsProfileOpen(false);
     setActiveTab('admin');
@@ -188,6 +251,7 @@ export default function App() {
     const updated = allUsers.filter(u => u.id !== userId);
     saveAllUsers(updated);
     setAllUsers(updated);
+    deleteUserFromServer(userId);
 
     if (currentUser && currentUser.id === userId) {
       setCurrentUser(null);
@@ -226,6 +290,7 @@ export default function App() {
     }
     saveAllQuestions(updated);
     setQuestions(updated);
+    syncQuestionsToServer(updated);
   };
 
   const handleDeleteQuestion = (id) => {
@@ -236,7 +301,20 @@ export default function App() {
     const updated = questions.filter(q => q.id !== id);
     saveAllQuestions(updated);
     setQuestions(updated);
+    syncQuestionsToServer(updated);
     showToast("Savol o'chirildi!");
+  };
+
+  const handleDeleteTopic = (topicName) => {
+    if (!confirm(`Haqiqatan ham "${topicName}" mavzusini va undagi barcha test savollarini o'chirmoqchimisiz?`)) return;
+
+    const updated = questions.filter(
+      q => !(q.type === 'quiz' && ((q.subcategory || '').trim() || 'Umumiy') === topicName)
+    );
+    saveAllQuestions(updated);
+    setQuestions(updated);
+    syncQuestionsToServer(updated);
+    showToast(`"${topicName}" mavzusi o'chirildi!`);
   };
 
   const handleResetQuestions = () => {
@@ -244,6 +322,7 @@ export default function App() {
     localStorage.removeItem(DB_STORAGE_KEY);
     const defaults = getAllQuestions();
     setQuestions(defaults);
+    syncQuestionsToServer(defaults);
     showToast("Savollar bazasi dastlabki holatga qaytarildi!");
   };
 
@@ -275,11 +354,13 @@ export default function App() {
   const handleUpdateSiteConfig = (newConfig) => {
     saveSiteConfig(newConfig);
     setSiteConfig(newConfig);
+    syncConfigToServer({ siteConfig: newConfig });
   };
 
   const handleUpdateCreatorInfo = (newInfo) => {
     saveCreatorInfo(newInfo);
     setCreatorInfo(newInfo);
+    syncConfigToServer({ creatorInfo: newInfo });
   };
 
   useEffect(() => {
@@ -359,6 +440,7 @@ export default function App() {
             onOpenAddToTopic={handleOpenAddToTopic}
             onOpenEditQuestion={handleOpenEditModal}
             onDeleteQuestion={handleDeleteQuestion}
+            onDeleteTopic={handleDeleteTopic}
             onShowToast={showToast}
           />
         )}

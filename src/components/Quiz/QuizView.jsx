@@ -14,6 +14,7 @@ export default function QuizView({
   onOpenAddToTopic,
   onOpenEditQuestion,
   onDeleteQuestion,
+  onDeleteTopic,
   onShowToast
 }) {
   const [gameState, setGameState] = useState('select'); // 'select' | 'playing' | 'results'
@@ -442,17 +443,32 @@ export default function QuizView({
                     </button>
 
                     {isAdmin && (
-                      <button
-                        type="button"
-                        className="btn-sm-edit"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveTopicModal(group.name);
-                        }}
-                        title="Mavzu ichiga kirib savol qo'shish yoki o'chirish"
-                      >
-                        📂 Ichiga kirish
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <button
+                          type="button"
+                          className="btn-sm-edit"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveTopicModal(group.name);
+                          }}
+                          title="Mavzu ichiga kirib savol qo'shish yoki o'chirish"
+                        >
+                          📂 Ichiga kirish
+                        </button>
+                        {onDeleteTopic && (
+                          <button
+                            type="button"
+                            className="btn-sm-danger"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteTopic(group.name);
+                            }}
+                            title="Mavzuni o'chirish"
+                          >
+                            🗑️
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -486,19 +502,35 @@ export default function QuizView({
                 <span style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
                   Ushbu mavzudagi savollar ro'yxati
                 </span>
-                {onOpenAddToTopic && (
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => {
-                      const sample = questions.find(q => (q.subcategory || 'Umumiy') === activeTopicModal);
-                      onOpenAddToTopic(activeTopicModal, sample?.category || 'informatika');
-                    }}
-                    style={{ padding: '0.55rem 1rem', fontSize: '0.88rem' }}
-                  >
-                    ➕ Shu mavzuga savol qo'shish
-                  </button>
-                )}
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  {onOpenAddToTopic && (
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => {
+                        const sample = questions.find(q => (q.subcategory || 'Umumiy') === activeTopicModal);
+                        onOpenAddToTopic(activeTopicModal, sample?.category || 'informatika');
+                      }}
+                      style={{ padding: '0.55rem 1rem', fontSize: '0.88rem' }}
+                    >
+                      ➕ Shu mavzuga savol qo'shish
+                    </button>
+                  )}
+                  {onDeleteTopic && (
+                    <button
+                      type="button"
+                      className="btn-danger"
+                      onClick={() => {
+                        const topicToDelete = activeTopicModal;
+                        onDeleteTopic(topicToDelete);
+                        setActiveTopicModal(null);
+                      }}
+                      style={{ padding: '0.55rem 1rem', fontSize: '0.88rem' }}
+                    >
+                      🗑️ Mavzuni o'chirish
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '55vh', overflowY: 'auto' }}>

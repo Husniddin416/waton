@@ -94,13 +94,7 @@ export function saveSiteConfig(config) {
   safeSetItem(SITE_CONFIG_KEY, JSON.stringify(config));
 }
 
-export const defaultDemoUsers = [
-  { id: 'usr_demo_1', name: 'Jasur Bekmurodov', phone: '+998 90 111 22 33', googleEmail: 'jasur.dev@gmail.com', joinedAt: '2026-11-01', testsCount: 15, totalCorrect: 85, totalPoints: 1750 },
-  { id: 'usr_demo_2', name: 'Madina Karimova', phone: '+998 93 444 55 66', googleEmail: 'madina.k@gmail.com', joinedAt: '2026-11-03', testsCount: 12, totalCorrect: 70, totalPoints: 1420 },
-  { id: 'usr_demo_3', name: 'Bobur Mirzayev', phone: '+998 97 777 88 99', googleEmail: 'bobur_it@gmail.com', joinedAt: '2026-11-05', testsCount: 10, totalCorrect: 58, totalPoints: 1180 },
-  { id: 'usr_demo_4', name: 'Laylo Umarova', phone: '+998 99 222 33 44', googleEmail: 'laylo.u@gmail.com', joinedAt: '2026-11-08', testsCount: 8, totalCorrect: 45, totalPoints: 920 },
-  { id: 'usr_demo_5', name: 'Diyorbek Toshmatov', phone: '+998 91 555 66 77', googleEmail: 'diyor.coder@gmail.com', joinedAt: '2026-11-10', testsCount: 6, totalCorrect: 32, totalPoints: 650 }
-];
+export const defaultDemoUsers = [];
 
 export function getStoredTheme() {
   return localStorage.getItem(THEME_KEY) || 'dark';
@@ -152,6 +146,8 @@ export function getAllUsers() {
 
         for (const u of users) {
           if (!u || typeof u !== 'object') continue;
+          // Eski 5 ta demo foydalanuvchilarni olib tashlash
+          if (typeof u.id === 'string' && u.id.startsWith('usr_demo_')) continue;
           const rawPhone = (u.phone || '').replace(/[\s\-\(\)]/g, '');
           if (!rawPhone) {
             deduped.push({ ...u, name: u.name || 'Foydalanuvchi' });
@@ -260,4 +256,78 @@ export function saveTournamentScore(scoreEntry) {
   scores.sort((a, b) => b.score - a.score);
   localStorage.setItem(TOURNAMENT_SCORES_KEY, JSON.stringify(scores));
   return scores;
+}
+
+// ============================================================
+// SERVER SYNC HELPERS (Barcha qurilmalarda umumiy ma'lumotlar)
+// ============================================================
+export async function fetchServerState() {
+  try {
+    const resp = await fetch('/api/state', { cache: 'no-store' });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return data?.ok ? data.state : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export async function syncUserToServer(user) {
+  if (!user || !user.id) return null;
+  try {
+    const resp = await fetch('/api/users/upsert', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user })
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return Array.isArray(data?.users) ? data.users : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export async function deleteUserFromServer(userId) {
+  if (!userId) return null;
+  try {
+    const resp = await fetch(`/api/users/${encodeURIComponent(userId)}`, {
+      method: 'DELETE'
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return Array.isArray(data?.users) ? data.users : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export async function syncQuestionsToServer(questions) {
+  if (!Array.isArray(questions)) return null;
+  try {
+    const resp = await fetch('/api/questions/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questions })
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return Array.isArray(data?.questions) ? data.questions : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export async function syncConfigToServer(payload) {
+  try {
+    const resp = await fetch('/api/config/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch (e) {
+    return null;
+  }
 }
