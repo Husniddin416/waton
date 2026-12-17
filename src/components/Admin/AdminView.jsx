@@ -5,6 +5,7 @@ import { getAdminPassword, setAdminPassword } from '../../utils/storage';
 export default function AdminView({
   questions,
   allUsers,
+  onlineIds = [],
   siteConfig,
   onUpdateSiteConfig,
   creatorInfo,
@@ -385,6 +386,7 @@ export default function AdminView({
                 ) : (
                   filteredUsers.map((u, idx) => {
                     const rank = idx + 1;
+                    const isOnline = onlineIds.includes(u.id);
 
                     return (
                       <tr key={u.id || idx}>
@@ -394,6 +396,9 @@ export default function AdminView({
                             <UserAvatar user={u} size="30px" />
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
                               <strong>{u.name}</strong>
+                              <span className={`presence-badge ${isOnline ? 'online' : 'offline'}`}>
+                                {isOnline ? '🟢 Online' : '⚫ Oflayn'}
+                              </span>
                               {u.isAdmin && (
                                 <span style={{
                                   background: 'rgba(245, 158, 11, 0.2)',

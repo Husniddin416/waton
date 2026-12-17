@@ -36,8 +36,27 @@ let dbState = {
   users: [],
   questions: null,
   siteConfig: null,
-  creatorInfo: null
+  creatorInfo: null,
+  chatMessages: [],
+  chatLocked: false
 };
+
+// userId -> lastSeen timestamp (ms)
+const presenceMap = new Map();
+const ONLINE_TTL_MS = 35000;
+
+function getOnlineUserIds() {
+  const now = Date.now();
+  const ids = [];
+  for (const [uid, ts] of presenceMap.entries()) {
+    if (now - ts <= ONLINE_TTL_MS) {
+      ids.push(uid);
+    } else {
+      presenceMap.delete(uid);
+    }
+  }
+  return ids;
+}
 
 function loadDbFromDisk() {
   try {
@@ -48,7 +67,9 @@ function loadDbFromDisk() {
           users: Array.isArray(parsed.users) ? parsed.users : [],
           questions: Array.isArray(parsed.questions) ? parsed.questions : null,
           siteConfig: parsed.siteConfig && typeof parsed.siteConfig === 'object' ? parsed.siteConfig : null,
-          creatorInfo: parsed.creatorInfo && typeof parsed.creatorInfo === 'object' ? parsed.creatorInfo : null
+          creatorInfo: parsed.creatorInfo && typeof parsed.creatorInfo === 'object' ? parsed.creatorInfo : null,
+          chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
+          chatLocked: Boolean(parsed.chatLocked)
         };
       }
     }
@@ -283,7 +304,108 @@ const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
   if (req.method === 'GET' && urlPath === '/api/state') {
-    return sendJson(res, 200, { ok: true, state: dbState });
+    return sendJson(res, 200, {
+      ok: true,
+      state: {
+        ...dbState,
+        onlineIds: getOnlineUserIds()
+      }
+    });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/presence/ping') {
+    try {
+      const body = await readJsonBody(req);
+      if (body?.userId) {
+        presenceMap.set(String(body.userId), Date.now());
+      }
+      return sendJson(res, 200, { ok: true, onlineIds: getOnlineUserIds() });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false });
+    }
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/presence/offline') {
+    try {
+      const body = await readJsonBody(req);
+      if (body?.userId) {
+        presenceMap.delete(String(body.userId));
+      }
+      return sendJson(res, 200, { ok: true, onlineIds: getOnlineUserIds() });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false });
+    }
+  }
+
+  if (req.method === 'GET' && urlPath === '/api/chat') {
+    return sendJson(res, 200, {
+      ok: true,
+      messages: dbState.chatMessages,
+      chatLocked: dbState.chatLocked,
+      onlineIds: getOnlineUserIds()
+    });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/chat/send') {
+    try {
+      const body = await readJsonBody(req);
+      if (dbState.chatLocked) {
+        return sendJson(res, 403, {
+          ok: false,
+          error: '🔒 Chat guruhi admin tomonidan vaqtincha bloklangan!'
+        });
+      }
+      const text = String(body?.text || '').trim();
+      if (!text) {
+        return sendJson(res, 400, { ok: false, error: 'Xabar matnini kiriting!' });
+      }
+      const msgObj = {
+        id: 'msg_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        userId: String(body.userId || ''),
+        userName: String(body.userName || 'Foydalanuvchi'),
+        avatarBase64: body.avatarBase64 || null,
+        isAdmin: Boolean(body.isAdmin),
+        text: text.slice(0, 800),
+        createdAt: new Date().toISOString()
+      };
+      if (msgObj.userId) {
+        presenceMap.set(msgObj.userId, Date.now());
+      }
+      dbState.chatMessages.push(msgObj);
+      if (dbState.chatMessages.length > 200) {
+        dbState.chatMessages = dbState.chatMessages.slice(-200);
+      }
+      saveDbToDisk();
+      return sendJson(res, 200, {
+        ok: true,
+        messages: dbState.chatMessages,
+        chatLocked: dbState.chatLocked
+      });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: 'Xabar yuborishda xatolik!' });
+    }
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/chat/toggle-lock') {
+    try {
+      const body = await readJsonBody(req);
+      dbState.chatLocked = Boolean(body?.locked);
+      saveDbToDisk();
+      return sendJson(res, 200, { ok: true, chatLocked: dbState.chatLocked });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false });
+    }
+  }
+
+  if (req.method === 'DELETE' && urlPath.startsWith('/api/chat/')) {
+    const msgId = decodeURIComponent(urlPath.slice('/api/chat/'.length));
+    if (msgId === 'clear') {
+      dbState.chatMessages = [];
+    } else {
+      dbState.chatMessages = dbState.chatMessages.filter(m => m.id !== msgId);
+    }
+    saveDbToDisk();
+    return sendJson(res, 200, { ok: true, messages: dbState.chatMessages });
   }
 
   if (req.method === 'POST' && urlPath === '/api/users/upsert') {

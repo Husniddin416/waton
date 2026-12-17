@@ -7,6 +7,7 @@ import QuizView from './components/Quiz/QuizView';
 import RiddlesView from './components/Riddles/RiddlesView';
 import TournamentView from './components/Tournament/TournamentView';
 import LeaderboardView from './components/Leaderboard/LeaderboardView';
+import ChatView from './components/Chat/ChatView';
 import AdminView from './components/Admin/AdminView';
 import CreatorCard from './components/Creator/CreatorCard';
 import Footer from './components/Footer';
@@ -62,6 +63,11 @@ export default function App() {
 
   // Background-only cosmic viewer mode
   const [bgOnlyMode, setBgOnlyMode] = useState(false);
+
+  // Presence & Chat state
+  const [onlineIds, setOnlineIds] = useState([]);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatLocked, setChatLocked] = useState(false);
 
   // Toast notification
   const [toastMessage, setToastMessage] = useState(null);
@@ -155,6 +161,10 @@ export default function App() {
       } else {
         syncConfigToServer({ creatorInfo: getCreatorInfo() });
       }
+
+      if (Array.isArray(state.onlineIds)) setOnlineIds(state.onlineIds);
+      if (Array.isArray(state.chatMessages)) setChatMessages(state.chatMessages);
+      if (typeof state.chatLocked === 'boolean') setChatLocked(state.chatLocked);
     };
 
     pullState();
@@ -169,6 +179,47 @@ export default function App() {
       clearInterval(interval);
     };
   }, []);
+
+  // Online presence heartbeat for logged-in user
+  useEffect(() => {
+    if (!currentUser?.id) return;
+
+    const sendPing = async () => {
+      try {
+        const resp = await fetch('/api/presence/ping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: currentUser.id })
+        });
+        const data = await resp.json();
+        if (data?.ok && Array.isArray(data.onlineIds)) {
+          setOnlineIds(data.onlineIds);
+        }
+      } catch (e) {}
+    };
+
+    sendPing();
+    const hb = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        sendPing();
+      }
+    }, 15000);
+
+    const handleUnload = () => {
+      try {
+        navigator.sendBeacon(
+          '/api/presence/offline',
+          new Blob([JSON.stringify({ userId: currentUser.id })], { type: 'application/json' })
+        );
+      } catch (e) {}
+    };
+    window.addEventListener('beforeunload', handleUnload);
+
+    return () => {
+      clearInterval(hb);
+      window.removeEventListener('beforeunload', handleUnload);
+    };
+  }, [currentUser?.id]);
 
   const toggleTheme = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
@@ -505,7 +556,22 @@ export default function App() {
           <LeaderboardView
             allUsers={allUsers}
             currentUser={currentUser}
+            onlineIds={onlineIds}
             onOpenAuth={handleOpenAuth}
+          />
+        )}
+
+        {activeTab === 'chat' && (
+          <ChatView
+            currentUser={currentUser}
+            isAdmin={isAdmin}
+            allUsers={allUsers}
+            onlineIds={onlineIds}
+            initialMessages={chatMessages}
+            initialLocked={chatLocked}
+            onSyncOnlineIds={setOnlineIds}
+            onOpenAuth={handleOpenAuth}
+            onShowToast={showToast}
           />
         )}
 
@@ -513,6 +579,7 @@ export default function App() {
           <AdminView
             questions={questions}
             allUsers={allUsers}
+            onlineIds={onlineIds}
             siteConfig={siteConfig}
             onUpdateSiteConfig={handleUpdateSiteConfig}
             creatorInfo={creatorInfo}

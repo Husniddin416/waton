@@ -1,7 +1,8 @@
 import React from 'react';
 import UserAvatar from '../UserAvatar';
 
-export default function LeaderboardView({ allUsers, currentUser, onOpenAuth }) {
+export default function LeaderboardView({ allUsers, currentUser, onlineIds = [], onOpenAuth }) {
+  const onlineSet = new Set(onlineIds);
   const sorted = [...allUsers].sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
 
   const top1 = sorted[0];
@@ -110,6 +111,7 @@ export default function LeaderboardView({ allUsers, currentUser, onOpenAuth }) {
               else if (rank === 3) medal = '🥉 3-o\'rin';
 
               const isCurrent = currentUser && currentUser.id === user.id;
+              const isOnline = onlineSet.has(user.id);
 
               return (
                 <tr
@@ -118,10 +120,13 @@ export default function LeaderboardView({ allUsers, currentUser, onOpenAuth }) {
                 >
                   <td style={{ fontWeight: 800, fontSize: '1.05rem' }}>{medal}</td>
                   <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                       <UserAvatar user={user} size="28px" />
                       <span>
                         {user.name} {isCurrent && <span style={{ color: 'var(--primary)', fontSize: '0.8rem' }}>(Siz)</span>}
+                      </span>
+                      <span className={`presence-badge ${isOnline ? 'online' : 'offline'}`}>
+                        {isOnline ? '🟢 Online' : '⚫ Oflayn'}
                       </span>
                     </div>
                   </td>

@@ -31,6 +31,13 @@ export default function TabsNav({ activeTab, onSelectTab, isAdmin }) {
         🏆 Reyting (Top)
       </button>
 
+      <button
+        className={`tab-btn ${activeTab === 'chat' ? 'active' : ''}`}
+        onClick={() => onSelectTab('chat')}
+      >
+        💬 Umumiy Chat
+      </button>
+
       {isAdmin && (
         <button
           className={`tab-btn ${activeTab === 'admin' ? 'active' : ''}`}
