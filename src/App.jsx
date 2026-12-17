@@ -96,6 +96,41 @@ export default function App() {
         const cleaned = state.users.filter(
           u => u && typeof u === 'object' && !(typeof u.id === 'string' && u.id.startsWith('usr_demo_'))
         );
+
+        const localCurrent = getCurrentUser();
+        if (localCurrent && localCurrent.id) {
+          const cleanLocalPhone = String(localCurrent.phone || '').replace(/[\s\-\(\)]/g, '');
+          const srvIdx = cleaned.findIndex(
+            u => u.id === localCurrent.id || (cleanLocalPhone && String(u.phone || '').replace(/[\s\-\(\)]/g, '') === cleanLocalPhone)
+          );
+
+          if (srvIdx !== -1) {
+            const srvUser = cleaned[srvIdx];
+            const merged = {
+              ...srvUser,
+              ...localCurrent,
+              totalPoints: Math.max(srvUser.totalPoints || 0, localCurrent.totalPoints || 0),
+              testsCount: Math.max(srvUser.testsCount || 0, localCurrent.testsCount || 0),
+              totalCorrect: Math.max(srvUser.totalCorrect || 0, localCurrent.totalCorrect || 0),
+              bestScore: Math.max(srvUser.bestScore || 0, localCurrent.bestScore || 0),
+              avatarBase64: localCurrent.avatarBase64 || srvUser.avatarBase64 || null
+            };
+            cleaned[srvIdx] = merged;
+            setCurrentUser(merged);
+            setCurrentUserState(merged);
+            if (
+              (localCurrent.totalPoints || 0) > (srvUser.totalPoints || 0) ||
+              (localCurrent.testsCount || 0) > (srvUser.testsCount || 0)
+            ) {
+              syncUserToServer(merged);
+            }
+          } else if (cleaned.length === 0) {
+            // Render qayta ishga tushganda server bo'sh bo'lsa, foydalanuvchining eski ballarini tiklash
+            cleaned.push(localCurrent);
+            syncUserToServer(localCurrent);
+          }
+        }
+
         saveAllUsers(cleaned);
         setAllUsers(cleaned);
       }
@@ -104,18 +139,21 @@ export default function App() {
         saveAllQuestions(state.questions);
         setQuestions(state.questions);
       } else {
-        // First time server boot: seed server with initial questions
         syncQuestionsToServer(getAllQuestions());
       }
 
       if (state.siteConfig && typeof state.siteConfig === 'object') {
         saveSiteConfig(state.siteConfig);
         setSiteConfig(state.siteConfig);
+      } else {
+        syncConfigToServer({ siteConfig: getSiteConfig() });
       }
 
       if (state.creatorInfo && typeof state.creatorInfo === 'object') {
         saveCreatorInfo(state.creatorInfo);
         setCreatorInfo(state.creatorInfo);
+      } else {
+        syncConfigToServer({ creatorInfo: getCreatorInfo() });
       }
     };
 
