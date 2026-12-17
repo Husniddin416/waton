@@ -29,6 +29,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const BOT_USERNAME = (process.env.BOT_USERNAME || 'Wqut_bot').trim();
+const SITE_URL = (process.env.SITE_URL || 'https://waton.onrender.com').trim();
 
 // Shared server database (synced across all users & devices)
 let dbState = {
@@ -144,9 +145,28 @@ async function handleTelegramUpdate(update) {
         `✅ Raqamingiz tasdiqlandi: ${phone}\n\n` +
         `🔐 InfoLogik saytiga kirish kodingiz:\n` +
         `👉 <code>${code}</code>\n\n` +
-        `Ushbu 6 xonali kodni saytga qaytib kiriting (kod 10 daqiqa amal qiladi).`,
+        `Ushbu 6 xonali kodni saytga qaytib kiriting (10 daqiqa amal qiladi).\n` +
+        `🌐 Sayt: ${SITE_URL}`,
       parse_mode: 'HTML',
-      reply_markup: { remove_keyboard: true }
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '🌐 InfoLogik saytiga o‘tish', url: SITE_URL }]
+        ]
+      }
+    });
+    return;
+  }
+
+  if (msg.text && msg.text.trim() === '/site') {
+    await tgApi('sendMessage', {
+      chat_id: chatId,
+      text: `🌐 InfoLogik platformasini ochish uchun quyidagi tugmani bosing:`,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '🚀 Saytni ochish (Mini App)', web_app: { url: SITE_URL } }],
+          [{ text: '🌐 Brauzerda ochish', url: SITE_URL }]
+        ]
+      }
     });
     return;
   }
@@ -156,6 +176,7 @@ async function handleTelegramUpdate(update) {
     chat_id: chatId,
     text:
       `👋 Assalomu alaykum, ${msg.from?.first_name || "do'st"}!\n\n` +
+      `🌐 Sayt manzili: ${SITE_URL}\n\n` +
       `InfoLogik saytiga kirish uchun quyidagi tugma orqali telefon raqamingizni yuboring — sizga bir martalik kirish kodi beriladi:`,
     reply_markup: {
       keyboard: [
@@ -167,12 +188,33 @@ async function handleTelegramUpdate(update) {
   });
 }
 
+async function setupBotMenu() {
+  try {
+    await tgApi('setChatMenuButton', {
+      menu_button: {
+        type: 'web_app',
+        text: '🚀 InfoLogik Sayt',
+        web_app: { url: SITE_URL }
+      }
+    });
+    await tgApi('setMyCommands', {
+      commands: [
+        { command: 'start', description: 'Kirish kodini olish' },
+        { command: 'site', description: 'InfoLogik saytini ochish' }
+      ]
+    });
+  } catch (e) {
+    console.warn('Bot menyusini sozlashda xatolik:', e?.message || e);
+  }
+}
+
 let pollingOffset = 0;
 async function pollTelegram() {
   if (!BOT_TOKEN) {
     console.log('⚠️ BOT_TOKEN topilmadi — Telegram bot polling o‘chiq.');
     return;
   }
+  await setupBotMenu();
   console.log(`🤖 Telegram bot (@${BOT_USERNAME}) ulandi va xabarlarni kutmoqda...`);
   while (true) {
     try {
