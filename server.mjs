@@ -29,7 +29,9 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const BOT_USERNAME = (process.env.BOT_USERNAME || 'Wqut_bot').trim();
-const SITE_URL = (process.env.SITE_URL || 'https://waton.onrender.com').trim();
+const SITE_URL = (process.env.SITE_URL || 'https://waton.onrender.com').trim().replace(/\/+$/, '');
+const DEPLOY_VER = Date.now().toString(36);
+const FRESH_SITE_URL = `${SITE_URL}/?v=${DEPLOY_VER}`;
 const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
 const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
 const CLOUD_DB_KEY = 'infologik_db_v1';
@@ -205,7 +207,7 @@ async function handleTelegramUpdate(update) {
       parse_mode: 'HTML',
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🌐 InfoLogik saytiga o‘tish', url: SITE_URL }]
+          [{ text: '🌐 InfoLogik saytiga o‘tish', url: FRESH_SITE_URL }]
         ]
       }
     });
@@ -218,8 +220,8 @@ async function handleTelegramUpdate(update) {
       text: `🌐 InfoLogik platformasini ochish uchun quyidagi tugmani bosing:`,
       reply_markup: {
         inline_keyboard: [
-          [{ text: '🚀 Saytni ochish (Mini App)', web_app: { url: SITE_URL } }],
-          [{ text: '🌐 Brauzerda ochish', url: SITE_URL }]
+          [{ text: '🚀 Saytni ochish (Mini App)', web_app: { url: FRESH_SITE_URL } }],
+          [{ text: '🌐 Brauzerda ochish', url: FRESH_SITE_URL }]
         ]
       }
     });
@@ -249,7 +251,7 @@ async function setupBotMenu() {
       menu_button: {
         type: 'web_app',
         text: '🚀 InfoLogik Sayt',
-        web_app: { url: SITE_URL }
+        web_app: { url: FRESH_SITE_URL }
       }
     });
     await tgApi('setMyCommands', {
@@ -592,10 +594,17 @@ const server = http.createServer(async (req, res) => {
       res.end('Server xatoligi');
       return;
     }
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': contentType,
-      'Cache-Control': 'no-cache'
-    });
+      'Cache-Control': ext === '.html'
+        ? 'no-store, no-cache, must-revalidate, proxy-revalidate'
+        : 'public, max-age=300'
+    };
+    if (ext === '.html') {
+      headers['Pragma'] = 'no-cache';
+      headers['Expires'] = '0';
+    }
+    res.writeHead(200, headers);
     res.end(content);
   });
 });
