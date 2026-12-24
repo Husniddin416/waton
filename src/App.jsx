@@ -133,18 +133,21 @@ export default function App() {
             ) {
               syncUserToServer(merged);
             }
-          } else if (cleaned.length === 0) {
-            // Render qayta ishga tushganda server bo'sh bo'lsa, brauzerdagi barcha foydalanuvchilarni tiklash
+          } else {
+            // Foydalanuvchi tizimga kirgan bo'lsa (hatto 0 ball bo'lsa ham), server ro'yxatiga qo'shish
+            cleaned.push(localCurrent);
+            syncUserToServer(localCurrent);
+          }
+
+          if (cleaned.length === 0) {
             const localUsers = getAllUsers().filter(
               u => u && typeof u === 'object' && !(typeof u.id === 'string' && u.id.startsWith('usr_demo_'))
             );
-            const mergedList = localUsers.length > 0 ? [...localUsers] : [localCurrent];
-            if (!mergedList.some(u => u.id === localCurrent.id)) {
-              mergedList.push(localCurrent);
-            }
-            for (const u of mergedList) {
-              cleaned.push(u);
-              syncUserToServer(u);
+            for (const u of localUsers) {
+              if (!cleaned.some(c => c.id === u.id)) {
+                cleaned.push(u);
+                syncUserToServer(u);
+              }
             }
           }
         } else if (cleaned.length === 0) {
