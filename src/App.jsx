@@ -87,11 +87,21 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
-  // Apply theme to HTML tag
+  // Apply theme to HTML tag & expand Telegram WebApp if opened inside Telegram
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     setStoredTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      const tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+    } catch (e) {}
+  }, []);
 
   // Sync shared data (users, questions, siteConfig, creatorInfo) with server
   useEffect(() => {
