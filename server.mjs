@@ -30,6 +30,9 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const BOT_USERNAME = (process.env.BOT_USERNAME || 'Wqut_bot').trim();
 const SITE_URL = (process.env.SITE_URL || 'https://waton.onrender.com').trim();
+const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+const UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+const CLOUD_DB_KEY = 'infologik_db_v1';
 
 // Shared server database (synced across all users & devices)
 let dbState = {
@@ -38,7 +41,8 @@ let dbState = {
   siteConfig: null,
   creatorInfo: null,
   chatMessages: [],
-  chatLocked: false
+  chatLocked: false,
+  chatClearedAt: 0
 };
 
 // userId -> lastSeen timestamp (ms)
@@ -58,20 +62,40 @@ function getOnlineUserIds() {
   return ids;
 }
 
-function loadDbFromDisk() {
+function applyParsedDb(parsed) {
+  if (!parsed || typeof parsed !== 'object') return;
+  dbState = {
+    users: Array.isArray(parsed.users) ? parsed.users : [],
+    questions: Array.isArray(parsed.questions) ? parsed.questions : null,
+    siteConfig: parsed.siteConfig && typeof parsed.siteConfig === 'object' ? parsed.siteConfig : null,
+    creatorInfo: parsed.creatorInfo && typeof parsed.creatorInfo === 'object' ? parsed.creatorInfo : null,
+    chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
+    chatLocked: Boolean(parsed.chatLocked),
+    chatClearedAt: Number(parsed.chatClearedAt) || 0
+  };
+}
+
+async function loadDbFromDisk() {
+  if (UPSTASH_URL && UPSTASH_TOKEN) {
+    try {
+      const resp = await fetch(`${UPSTASH_URL}/get/${CLOUD_DB_KEY}`, {
+        headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` }
+      });
+      const data = await resp.json();
+      if (data && typeof data.result === 'string' && data.result) {
+        applyParsedDb(JSON.parse(data.result));
+        console.log('☁️ Bulutli baza (Upstash Redis) yuklandi!');
+        return;
+      }
+    } catch (e) {
+      console.warn('Upstash yuklashda xatolik:', e.message);
+    }
+  }
+
   try {
     if (fs.existsSync(DB_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-      if (parsed && typeof parsed === 'object') {
-        dbState = {
-          users: Array.isArray(parsed.users) ? parsed.users : [],
-          questions: Array.isArray(parsed.questions) ? parsed.questions : null,
-          siteConfig: parsed.siteConfig && typeof parsed.siteConfig === 'object' ? parsed.siteConfig : null,
-          creatorInfo: parsed.creatorInfo && typeof parsed.creatorInfo === 'object' ? parsed.creatorInfo : null,
-          chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
-          chatLocked: Boolean(parsed.chatLocked)
-        };
-      }
+      applyParsedDb(parsed);
     }
   } catch (e) {
     console.warn('db.json o‘qishda xatolik:', e.message);
@@ -79,17 +103,27 @@ function loadDbFromDisk() {
 }
 
 function saveDbToDisk() {
+  const serialized = JSON.stringify(dbState);
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(DB_FILE, JSON.stringify(dbState), 'utf-8');
+    fs.writeFileSync(DB_FILE, serialized, 'utf-8');
   } catch (e) {
     console.warn('db.json saqlashda xatolik:', e.message);
   }
-}
 
-loadDbFromDisk();
+  if (UPSTASH_URL && UPSTASH_TOKEN) {
+    fetch(`${UPSTASH_URL}/set/${CLOUD_DB_KEY}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        'Content-Type': 'text/plain; charset=utf-8'
+      },
+      body: serialized
+    }).catch((e) => console.warn('Upstash saqlashda xatolik:', e.message));
+  }
+}
 
 // code -> { code, phone, name, telegramId, username, expiresAt }
 const pendingCodes = new Map();
@@ -342,8 +376,27 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       messages: dbState.chatMessages,
       chatLocked: dbState.chatLocked,
+      chatClearedAt: dbState.chatClearedAt,
       onlineIds: getOnlineUserIds()
     });
+  }
+
+  if (req.method === 'POST' && urlPath === '/api/chat/sync') {
+    try {
+      const body = await readJsonBody(req);
+      if (Array.isArray(body?.messages) && dbState.chatMessages.length === 0 && !dbState.chatClearedAt) {
+        dbState.chatMessages = body.messages.slice(-200);
+        saveDbToDisk();
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        messages: dbState.chatMessages,
+        chatLocked: dbState.chatLocked,
+        chatClearedAt: dbState.chatClearedAt
+      });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false });
+    }
   }
 
   if (req.method === 'POST' && urlPath === '/api/chat/send') {
@@ -401,11 +454,16 @@ const server = http.createServer(async (req, res) => {
     const msgId = decodeURIComponent(urlPath.slice('/api/chat/'.length));
     if (msgId === 'clear') {
       dbState.chatMessages = [];
+      dbState.chatClearedAt = Date.now();
     } else {
       dbState.chatMessages = dbState.chatMessages.filter(m => m.id !== msgId);
     }
     saveDbToDisk();
-    return sendJson(res, 200, { ok: true, messages: dbState.chatMessages });
+    return sendJson(res, 200, {
+      ok: true,
+      messages: dbState.chatMessages,
+      chatClearedAt: dbState.chatClearedAt
+    });
   }
 
   if (req.method === 'POST' && urlPath === '/api/users/upsert') {
@@ -541,7 +599,9 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`InfoLogik server ishga tushdi: http://0.0.0.0:${PORT}`);
-  pollTelegram();
+loadDbFromDisk().finally(() => {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`InfoLogik server ishga tushdi: http://0.0.0.0:${PORT}`);
+    pollTelegram();
+  });
 });

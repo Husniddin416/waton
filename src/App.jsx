@@ -131,9 +131,26 @@ export default function App() {
               syncUserToServer(merged);
             }
           } else if (cleaned.length === 0) {
-            // Render qayta ishga tushganda server bo'sh bo'lsa, foydalanuvchining eski ballarini tiklash
-            cleaned.push(localCurrent);
-            syncUserToServer(localCurrent);
+            // Render qayta ishga tushganda server bo'sh bo'lsa, brauzerdagi barcha foydalanuvchilarni tiklash
+            const localUsers = getAllUsers().filter(
+              u => u && typeof u === 'object' && !(typeof u.id === 'string' && u.id.startsWith('usr_demo_'))
+            );
+            const mergedList = localUsers.length > 0 ? [...localUsers] : [localCurrent];
+            if (!mergedList.some(u => u.id === localCurrent.id)) {
+              mergedList.push(localCurrent);
+            }
+            for (const u of mergedList) {
+              cleaned.push(u);
+              syncUserToServer(u);
+            }
+          }
+        } else if (cleaned.length === 0) {
+          const localUsers = getAllUsers().filter(
+            u => u && typeof u === 'object' && !(typeof u.id === 'string' && u.id.startsWith('usr_demo_'))
+          );
+          for (const u of localUsers) {
+            cleaned.push(u);
+            syncUserToServer(u);
           }
         }
 

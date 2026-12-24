@@ -1,6 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import UserAvatar from '../UserAvatar';
 
+const CHAT_CACHE_KEY = 'infologik_chat_messages';
+
+function getCachedMessages() {
+  try {
+    const raw = localStorage.getItem(CHAT_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveCachedMessages(msgs) {
+  try {
+    localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify((msgs || []).slice(-200)));
+  } catch (e) {}
+}
+
 export default function ChatView({
   currentUser,
   isAdmin,
@@ -12,7 +30,10 @@ export default function ChatView({
   onOpenAuth,
   onShowToast
 }) {
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, setMessages] = useState(() => {
+    const cached = getCachedMessages();
+    return initialMessages.length > 0 ? initialMessages : cached;
+  });
   const [chatLocked, setChatLocked] = useState(initialLocked);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -27,7 +48,28 @@ export default function ChatView({
       if (!resp.ok) return;
       const data = await resp.json();
       if (data?.ok) {
-        if (Array.isArray(data.messages)) setMessages(data.messages);
+        if (Array.isArray(data.messages)) {
+          if (data.messages.length === 0 && !data.chatClearedAt) {
+            const cached = getCachedMessages();
+            if (cached.length > 0) {
+              const syncResp = await fetch('/api/chat/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: cached })
+              });
+              const syncData = await syncResp.json();
+              if (syncData?.ok && Array.isArray(syncData.messages)) {
+                setMessages(syncData.messages);
+                saveCachedMessages(syncData.messages);
+              }
+            } else {
+              setMessages([]);
+            }
+          } else {
+            setMessages(data.messages);
+            saveCachedMessages(data.messages);
+          }
+        }
         if (typeof data.chatLocked === 'boolean') setChatLocked(data.chatLocked);
         if (Array.isArray(data.onlineIds) && onSyncOnlineIds) {
           onSyncOnlineIds(data.onlineIds);
@@ -82,7 +124,9 @@ export default function ChatView({
         onShowToast(data?.error || 'Xabar yuborilmadi!');
         return;
       }
-      setMessages(data.messages || []);
+      const nextMsgs = data.messages || [];
+      setMessages(nextMsgs);
+      saveCachedMessages(nextMsgs);
       setText('');
     } catch (e) {
       onShowToast("❌ Server bilan bog'lanishda xatolik!");
@@ -121,14 +165,16 @@ export default function ChatView({
       const data = await resp.json();
       if (data?.ok && Array.isArray(data.messages)) {
         setMessages(data.messages);
+        saveCachedMessages(data.messages);
       }
     } catch (e) {}
   };
 
   const handleClearChat = async () => {
-    if (!confirm('Barcha chat xabarlarini tozalashni xohlaysizmi?')) return;
+    if (!confirm('Barcha chat xabarlarini butunlay o\'chirib tashlashni xohlaysizmi?')) return;
     await handleDeleteMessage('clear');
-    onShowToast('🧹 Chat tozalandi!');
+    saveCachedMessages([]);
+    onShowToast('🗑️ Barcha chat xabarlari o\'chirildi!');
   };
 
   const formatTime = (iso) => {
@@ -170,11 +216,11 @@ export default function ChatView({
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-danger"
               onClick={handleClearChat}
               style={{ padding: '0.6rem 1rem', fontSize: '0.88rem' }}
             >
-              🧹 Tozalash
+              🗑️ Hammasini o'chirish
             </button>
           </div>
         )}
