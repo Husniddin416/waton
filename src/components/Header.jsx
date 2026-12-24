@@ -6,6 +6,8 @@ export default function Header({
   isAdmin,
   theme,
   siteConfig,
+  canInstallPwa,
+  onInstallPwa,
   onToggleTheme,
   onOpenAuth,
   onOpenProfile,
@@ -79,6 +81,18 @@ export default function Header({
           >
             👨‍💻 Muallif
           </button>
+
+          {/* PWA INSTALL BUTTON */}
+          {canInstallPwa && (
+            <button
+              className="btn-primary"
+              onClick={onInstallPwa}
+              style={{ padding: '0.5rem 0.9rem', fontSize: '0.85rem' }}
+              title="Saytni telefonga ilova sifatida o'rnatish"
+            >
+              📲 Ilova o'rnatish
+            </button>
+          )}
 
           {/* THEME TOGGLE */}
           <button

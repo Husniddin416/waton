@@ -69,6 +69,9 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatLocked, setChatLocked] = useState(false);
 
+  // PWA install prompt
+  const [installPromptEvent, setInstallPromptEvent] = useState(null);
+
   // Toast notification
   const [toastMessage, setToastMessage] = useState(null);
 
@@ -478,6 +481,32 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bgOnlyMode]);
 
+  useEffect(() => {
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPromptEvent(e);
+    };
+    const handleInstalled = () => {
+      setInstallPromptEvent(null);
+      showToast('📲 InfoLogik ilovasi muvaffaqiyatli o‘rnatildi!');
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPromptEvent) return;
+    installPromptEvent.prompt();
+    const { outcome } = await installPromptEvent.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPromptEvent(null);
+    }
+  };
+
   const infoCount = questions.filter(q => q.category === 'informatika').length;
   const logicCount = questions.filter(q => q.category === 'mantiq').length;
   const playedCount = currentUser ? (currentUser.testsCount || 0) : 0;
@@ -511,6 +540,8 @@ export default function App() {
         isAdmin={isAdmin}
         theme={theme}
         siteConfig={siteConfig}
+        canInstallPwa={Boolean(installPromptEvent)}
+        onInstallPwa={handleInstallPwa}
         onToggleTheme={toggleTheme}
         onOpenAuth={handleOpenAuth}
         onOpenProfile={() => setIsProfileOpen(true)}
