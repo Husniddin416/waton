@@ -221,6 +221,14 @@ export function getAllQuestions() {
     try {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed)) {
+        // Yangi qo'shilgan 1-bo'lim (106..115) savollarini avtomatik qo'shish
+        const hasSection1 = parsed.some(q => q && q.id >= 106 && q.id <= 115);
+        if (!hasSection1) {
+          const newOnes = initialQuestionsData.filter(q => q.id >= 106 && q.id <= 115);
+          const merged = [...parsed, ...newOnes];
+          safeSetItem(DB_STORAGE_KEY, JSON.stringify(merged));
+          return merged;
+        }
         return parsed;
       }
     } catch (e) {

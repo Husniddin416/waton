@@ -279,5 +279,117 @@ export const initialQuestionsData = [
     question: "U nimaki: yoshligida baland bo'yli, qariganida esa past bo'yli bo'ladi?",
     hint: "U olov bilan do'st.",
     answer: "Sham (yoki qalam). U yongani sari qisqarib, past bo'lib boradi."
+  },
+
+  // ================= 1-BO'LIM: PYTHON VA JAVASCRIPT =================
+  {
+    id: 106,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Python'da ro'yxat (list) oxiriga yangi element qo'shish uchun qaysi metod ishlatiladi?",
+    options: ["add()", "append()", "push()", "insert_end()"],
+    correctIndex: 1,
+    explanation: "Python'da ro'yxat (list) oxiriga bitta element qo'shish uchun append() metodi ishlatiladi."
+  },
+  {
+    id: 107,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "orta",
+    type: "quiz",
+    question: "JavaScript'da o'zgaruvchini faqat blok ichida ko'rinadigan (block-scoped) qilib e'lon qilish uchun qaysi kalit so'z ishlatiladi?",
+    options: ["var", "let", "def", "dim"],
+    correctIndex: 1,
+    explanation: "let (va const) blok doirasida (block-scoped) amal qiladi, var esa funksiya doirasida."
+  },
+  {
+    id: 108,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Python'da len([10, 20, 30, 40]) nimani qaytaradi?",
+    options: ["3", "4", "100", "Xatolik (TypeError)"],
+    correctIndex: 1,
+    explanation: "Ro'yxatda 4 ta element bor, shuning uchun len() funksiyasi 4 qaytaradi."
+  },
+  {
+    id: 109,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "JavaScript'da typeof null ifodasi qanday natija qaytaradi?",
+    options: ["\"null\"", "\"undefined\"", "\"object\"", "\"number\""],
+    correctIndex: 2,
+    explanation: "JavaScript'ning tarixiy xususiyati (bugi) sababli typeof null natijasi \"object\" qaytaradi."
+  },
+  {
+    id: 110,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Python'da funksiya e'lon qilish uchun qaysi kalit so'z ishlatiladi?",
+    options: ["function", "func", "def", "lambda"],
+    correctIndex: 2,
+    explanation: "Python'da oddiy funksiya def kalit so'zi bilan e'lon qilinadi."
+  },
+  {
+    id: 111,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "JavaScript'da qiymatni ham, ma'lumot turini ham qat'iy solishtiradigan operator qaysi?",
+    options: ["==", "=", "===", "!="],
+    correctIndex: 2,
+    explanation: "=== (qat'iy tenglik) operatori qiymat bilan birga ma'lumot turini ham tekshiradi."
+  },
+  {
+    id: 112,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Python'da kalit-qiymat (key: value) juftliklaridan tashkil topgan ma'lumot tuzilmasi qanday ataladi?",
+    options: ["Tuple", "Set", "Dictionary (dict)", "Array"],
+    correctIndex: 2,
+    explanation: "Dictionary (dict) ma'lumotlarni kalit-qiymat (key: value) ko'rinishida saqlaydi."
+  },
+  {
+    id: 113,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "orta",
+    type: "quiz",
+    question: "JavaScript'da massiv (array) oxiridagi elementni o'chirib, uni qaytaradigan metod qaysi?",
+    options: ["shift()", "pop()", "slice()", "remove()"],
+    correctIndex: 1,
+    explanation: "pop() massivning oxirgi elementini o'chiradi va o'sha elementni qaytaradi."
+  },
+  {
+    id: 114,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Python'da 2 ** 3 ifodasining qiymati nechaga teng?",
+    options: ["6", "8", "9", "5"],
+    correctIndex: 1,
+    explanation: "** operatori darajaga ko'tarishni bildiradi: 2³ = 2 × 2 × 2 = 8."
+  },
+  {
+    id: 115,
+    category: "informatika",
+    subcategory: "1-bo'lim: Python va JavaScript",
+    difficulty: "oson",
+    type: "quiz",
+    question: "JavaScript'da konsolga ma'lumot chiqarishning eng keng tarqalgan usuli qaysi?",
+    options: ["print()", "echo()", "console.log()", "log.console()"],
+    correctIndex: 2,
+    explanation: "JavaScript'da konsolga xabar yoki qiymat chiqarish uchun console.log() ishlatiladi."
   }
 ];
