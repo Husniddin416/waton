@@ -869,5 +869,523 @@ export const initialQuestionsData = [
     options: ["Olma", "Kamalak (yoki soya)", "Tosh", "Kitob"],
     correctIndex: 1,
     explanation: "Kamalak va soyani ko'z bilan ko'rish mumkin, lekin qo'l bilan ushlab bo'lmaydi."
+  },
+
+  // ================= 6-BO'LIM: MANTIQ (41-50) =================
+  {
+    id: 156,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Boshqa xonada 3 ta lampochka, siz turgan xonada 3 ta kalit bor. Xonaga faqat 1 marta kirib, qaysi kalit qaysi lampochkaniki ekanini qanday topasiz?",
+    options: [
+      "Hammasini birdan yoqib kiriladi",
+      "1-kalitni 5–10 daqiqa yoqib o'chirib, 2-kalitni yoqib kiriladi (yonig'i — 2, issig'i — 1, sovug'i — 3)",
+      "Faqat bittasini yoqib kiriladi",
+      "Topishning iloji yo'q"
+    ],
+    correctIndex: 1,
+    explanation: "1-kalitni 5–10 daqiqa yoqib o'chiring, 2-kalitni yoqib kiring: yonib turgani — 2-kalit, o'chiq lekin issiq — 1-kalit, o'chiq va sovuq — 3-kalit."
+  },
+  {
+    id: 157,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "7 daqiqalik va 4 daqiqalik qum soatlari yordamida aniq 9 daqiqani o'lchash mumkinmi?",
+    options: [
+      "Yo'q, faqat 11 daqiqa o'lchash mumkin",
+      "Ha: ikkalasini birga ag'darib, 4+3+1+1 = 9 daqiqa qilib o'lchash mumkin",
+      "Faqat 3 daqiqa o'lchash mumkin",
+      "Faqat 14 daqiqa o'lchash mumkin"
+    ],
+    correctIndex: 1,
+    explanation: "Ikkalasini birga ag'daring: 4 lik tugaganda 4 likni ag'daring; 7 lik tugaganda (4 likda 1 daqiqa qoladi) 7 likni ag'daring; 4 likdagi 1 daqiqa tugaganda 7 likni yana ag'daring → 4 + 3 + 1 + 1 = 9 daqiqa."
+  },
+  {
+    id: 158,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qorong'ida qopdan 10 ta oq va 10 ta qora paypoq orasidan bir xil rangdagi 1 juft chiqishi uchun kamida nechta olish kerak?",
+    options: ["2 ta", "3 ta", "11 ta", "10 ta"],
+    correctIndex: 1,
+    explanation: "Eng yomon holatda dastlabki 2 tasi oq va qora chiqadi, 3-si esa albatta ulardan biri bilan juftlashadi."
+  },
+  {
+    id: 159,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Ota 45 yoshda, o'g'il 15 yoshda. Necha yildan keyin ota o'g'lidan 2 baravar katta bo'ladi?",
+    options: ["10 yildan keyin", "15 yildan keyin", "20 yildan keyin", "30 yildan keyin"],
+    correctIndex: 1,
+    explanation: "15 yildan keyin ota 60 yoshda, o'g'il 30 yoshda bo'ladi (60 = 2 × 30)."
+  },
+  {
+    id: 160,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Ikki kishi bir vaqtda daryoga keldi. Qayiq faqat 1 kishini ko'taradi, lekin ikkalasi ham narigi qirg'oqqa o'tdi. Qanday?",
+    options: [
+      "Biri suzib o'tdi",
+      "Ular daryoning qarama-qarshi qirg'oqlariga kelgan edi",
+      "Qayiqni kengaytirishdi",
+      "Ko'prikdan o'tishdi"
+    ],
+    correctIndex: 1,
+    explanation: "Ular daryoning ikki qarama-qarshi qirg'og'ida bo'lgani uchun navbatma-navbat o'tib ketishgan."
+  },
+  {
+    id: 161,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Elektropoyezd shimoldan janubga 80 km/soat tezlikda boryapti, shamol g'arbdan sharqqa 40 km/soat esyapti. Tutuni qayerga ketadi?",
+    options: ["Sharqqa", "Shimolga", "Elektropoyezdda tutun bo'lmaydi", "Janubga"],
+    correctIndex: 2,
+    explanation: "Elektropoyezd elektr energiyasida yuradi, undan tutun chiqmaydi."
+  },
+  {
+    id: 162,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Sartarosh faqat o'z soqolini o'zi olmaydigan erkaklarning soqolini oladi. Sartaroshning soqolini kim oladi?",
+    options: [
+      "O'zi oladi",
+      "Sartarosh — ayol kishi (aks holda paradoks hosil bo'ladi)",
+      "Boshqa sartarosh",
+      "Hech kim"
+    ],
+    correctIndex: 1,
+    explanation: "Agar sartarosh erkak bo'lsa mantiqiy paradoks yuzaga keladi; demak sartarosh — ayol kishi."
+  },
+  {
+    id: 163,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "5 ta qizning har birining bittadan akasi bor. Oilada jami nechta bola bor?",
+    options: ["10 ta", "6 ta", "7 ta", "5 ta"],
+    correctIndex: 1,
+    explanation: "5 ta qiz va barchasi uchun umumiy 1 ta aka — jami 6 ta bola bor."
+  },
+  {
+    id: 164,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "100 ta yoniq shamdan 30 tasini shamol, 20 tasini kechqurun o'chirishdi. Ertasi kuni nechta sham qoladi?",
+    options: ["100 ta", "50 ta (o'chirilganlari)", "30 ta", "20 ta"],
+    correctIndex: 1,
+    explanation: "O'chirilmagan 50 ta sham ertasi kungacha yonib tugaydi, o'chirilgan 50 ta sham qoladi."
+  },
+  {
+    id: 165,
+    category: "mantiq",
+    subcategory: "6-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "3 ta quti bor: olma, nok va aralash. Barcha yorliqlar noto'g'ri yopishtirilgan. Faqat bitta qutidan bitta meva olib aniqlash uchun qaysi qutidan olish kerak?",
+    options: [
+      "«Olma» yorliqli qutidan",
+      "«Aralash» yorliqli qutidan",
+      "«Nok» yorliqli qutidan",
+      "Aniqlab bo'lmaydi"
+    ],
+    correctIndex: 1,
+    explanation: "«Aralash» yorliqli qutida faqat olma yoki faqat nok bo'ladi. Undan chiqqan mevaga qarab qolgan ikkala quti ham darhol aniqlanadi."
+  },
+
+  // ================= 7-BO'LIM: MANTIQ (51-60) =================
+  {
+    id: 166,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "25 ta ot bor. Har poygada faqat 5 ta ot qatnasha oladi, sekundomer yo'q. Eng tez 3 ta otni aniqlash uchun kamida nechta poyga kerak?",
+    options: ["5 ta poyga", "6 ta poyga", "7 ta poyga", "8 ta poyga"],
+    correctIndex: 2,
+    explanation: "5 guruhda 5 poyga + g'oliblar o'rtasida 6-poyga + 2- va 3-o'rin da'vogarlari o'rtasida 7-poyga — jami 7 ta poyga."
+  },
+  {
+    id: 167,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "100 ta qulflangan eshik va 100 ta o'quvchi bor. k-o'quvchi k-karrali eshiklarni teskari holatga o'tkazadi. Oxirida nechta eshik ochiq qoladi?",
+    options: ["50 ta", "10 ta", "25 ta", "1 ta"],
+    correctIndex: 1,
+    explanation: "Faqat toq sonli bo'luvchilarga ega to'liq kvadrat raqamli eshiklar (1, 4, 9, ..., 100) ochiq qoladi — jami 10 ta."
+  },
+  {
+    id: 168,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "8 ta bir xil tangadan bittasi og'irroq. Pallali tarozida kamida necha marta tortib uni topish mumkin?",
+    options: ["3 marta", "2 marta", "4 marta", "1 marta"],
+    correctIndex: 1,
+    explanation: "3 va 3 tangani torting, so'ng og'irroq guruhdan (yoki qolgan 2 tadan) 1 va 1 ni torting — jami 2 marta."
+  },
+  {
+    id: 169,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "100 kg xo'l qo'ziqorin tarkibida 99% suv bor. U quritilgach, suv ulushi 98% bo'ldi. Qo'ziqorin necha kg bo'lib qoldi?",
+    options: ["98 kg", "50 kg", "99 kg", "25 kg"],
+    correctIndex: 1,
+    explanation: "Quruq modda 1 kg o'zgarmaydi. Agar 1 kg endi 2% ni tashkil etsa, jami massa 100% = 50 kg bo'ladi."
+  },
+  {
+    id: 170,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Xonada rostgo'y, yolg'onchi va vaziyatga qarab gapiradigan 3 kishi bor. 1-si «2-si yolg'onchi», 2-si «3-si o'zgaruvchan», 3-si «1-si yolg'onchi» dedi. Kim rostgo'y?",
+    options: ["3-kishi", "1-kishi", "2-kishi", "Hech biri"],
+    correctIndex: 1,
+    explanation: "3-kishi «1-kishi yolg'onchi» degani uchun o'zi rostgo'y bo'lolmaydi (ziddiyat); tahlilga ko'ra 1-kishi rostgo'y."
+  },
+  {
+    id: 171,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Soat 03:15 da soat va daqiqa millari orasidagi burchak necha gradus?",
+    options: ["0 gradus", "7.5 gradus", "15 gradus", "5 gradus"],
+    correctIndex: 1,
+    explanation: "Daqiqa mili 90° da, soat mili 3.25 × 30° = 97.5° da; orasidagi burchak 7.5°."
+  },
+  {
+    id: 172,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "5 litrlik va 3 litrlik idishlar yordamida 4 litr suvni qanday o'lchash mumkin?",
+    options: [
+      "O'lchab bo'lmaydi",
+      "5 L ni to'ldirib 3 L ga quyiladi (2 L qoladi), 2 L ni 3 L ga quyib, yana 5 L dan 1 L to'ldiriladi → 4 L qoladi",
+      "Ikkalasini yarim-yarim to'ldiriladi",
+      "Faqat 2 litr o'lchash mumkin"
+    ],
+    correctIndex: 1,
+    explanation: "5→3 (2 L qoladi), 3 ni bo'shatib 2 L ni unga quying, 5 L ni to'ldirib 3 L to'lguncha 1 L quying — 5 L idishda 4 L qoladi."
+  },
+  {
+    id: 173,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Ota o'g'lidan 21 yosh katta. 6 yildan keyin ota o'g'lidan 5 baravar katta bo'ladi. Hozir ota qayerda?",
+    options: [
+      "Ishda",
+      "Ona bilan birga (bola hali tug'ilmagan, -0.75 yosh = 9 oydan keyin tug'iladi)",
+      "Bozorda",
+      "Bog'da"
+    ],
+    correctIndex: 1,
+    explanation: "O = B + 21 va O + 6 = 5(B + 6) tenglamadan B = -0.75 yil (9 oy) chiqadi — bola hali tug'ilmagan, ota ona yonida."
+  },
+  {
+    id: 174,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Faqat musbat va har xil 4 ta toq son yig'indisi 10 ga teng bo'lishi mumkinmi?",
+    options: [
+      "Ha, 1+3+3+3 = 10",
+      "Yo'q, eng kichik 4 ta har xil musbat toq son yig'indisi 1+3+5+7 = 16 bo'ladi",
+      "Ha, 2+2+3+3 = 10",
+      "Ha, 1+1+3+5 = 10"
+    ],
+    correctIndex: 1,
+    explanation: "Eng kichik 4 ta har xil musbat toq sonlar yig'indisi 1 + 3 + 5 + 7 = 16 ga teng."
+  },
+  {
+    id: 175,
+    category: "mantiq",
+    subcategory: "7-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "5 ta kishi qo'l berib ko'rishdi, har biri qolganlari bilan faqat bir marta. Jami nechta qo'l berish bo'ldi?",
+    options: ["20 ta", "10 ta", "5 ta", "25 ta"],
+    correctIndex: 1,
+    explanation: "Formula: 5 × 4 / 2 = 10 ta qo'l berib ko'rishish."
+  },
+
+  // ================= 8-BO'LIM: MANTIQ (61-70) =================
+  {
+    id: 176,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Xonada 100 ta odam bor: 99% «xo'jayin», 1% «xizmatchi». Nechta «xo'jayin» chiqib ketsa, ularning ulushi 98% bo'ladi?",
+    options: ["1 ta", "50 ta", "2 ta", "49 ta"],
+    correctIndex: 1,
+    explanation: "1 ta xizmatchi 2% bo'lishi uchun jami 50 kishi qolishi kerak (49 xo'jayin + 1 xizmatchi). Demak 50 ta xo'jayin chiqib ketishi lozim."
+  },
+  {
+    id: 177,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "3 kishi 30$ to'ladi (xona 25$, xizmatchi 2$ oldi, 3$ qaytardi). 3×9=27$ + 2$ = 29$. Qolgan 1 dollar qayerda?",
+    options: [
+      "Xizmatchining cho'ntagida",
+      "Yo'qolmagan: 27$ ichida 25$ xona va 2$ xizmatchi puli allaqachon bor (27 + 3 = 30$)",
+      "Kassada qolgan",
+      "Mehmonxonada yo'qolgan"
+    ],
+    correctIndex: 1,
+    explanation: "27$ ga 2$ qo'shilmaydi, balki 25$ (xona) + 2$ (xizmatchi) = 27$ va qaytarilgan 3$ = 30$."
+  },
+  {
+    id: 178,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "1 dan 100 gacha bo'lgan sonlarda «1» raqami necha marta uchraydi?",
+    options: ["20 marta", "21 marta", "19 marta", "11 marta"],
+    correctIndex: 1,
+    explanation: "1–9: 1 ta; 10–19: 11 ta; 21,31,...,91: 8 ta; 100: 1 ta → jami 21 marta."
+  },
+  {
+    id: 179,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Ko'prikdan 4 kishi (o'tish vaqtlari 1, 2, 5, 10 daqiqa) tunda 1 ta fonar bilan ko'pi bilan 2 kishi bo'lib o'tadi. Eng kamida necha daqiqa ketadi?",
+    options: ["19 daqiqa", "17 daqiqa", "18 daqiqa", "15 daqiqa"],
+    correctIndex: 1,
+    explanation: "(1,2)→2, (1)←1, (5,10)→10, (2)←2, (1,2)→2. Jami: 2 + 1 + 10 + 2 + 2 = 17 daqiqa."
+  },
+  {
+    id: 180,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "12 ta tuxumdan 11 tasi sindi. Nechtasi butun qoldi?",
+    options: ["11 ta", "1 ta", "0 ta", "2 ta"],
+    correctIndex: 1,
+    explanation: "12 tadan 11 tasi sinsa, 1 tasi butun qoladi."
+  },
+  {
+    id: 181,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Agar soat 2 baravar sekin yursa, uning strelkasida 30 daqiqa o'tishi uchun real vaqtda qancha vaqt ketadi?",
+    options: ["15 daqiqa", "60 daqiqa (1 soat)", "30 daqiqa", "120 daqiqa"],
+    correctIndex: 1,
+    explanation: "Soat 2 baravar sekin yurgani uchun 30 daqiqa ko'rsatishi uchun 2 × 30 = 60 daqiqa (1 soat) kerak."
+  },
+  {
+    id: 182,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi sonni o'ziga qo'shganda ham, ko'paytirganda ham bir xil natija chiqadi?",
+    options: ["1", "2", "3", "4"],
+    correctIndex: 1,
+    explanation: "2 + 2 = 4 va 2 × 2 = 4."
+  },
+  {
+    id: 183,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir oilada 2 ota va 2 o'g'il bor, lekin jami 3 kishi. Bu qanday?",
+    options: [
+      "Biri mehmonga kelgan",
+      "Bobo, ota va o'g'il",
+      "3 aka-uka",
+      "Mumkin emas"
+    ],
+    correctIndex: 1,
+    explanation: "Bobo va ota — 2 ota; ota va nabira — 2 o'g'il; jami 3 kishi."
+  },
+  {
+    id: 184,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qopda 50 ta qizil va 50 ta ko'k shar bor. Ko'zni yumib, albatta qizil shar chiqarish uchun kamida nechta shar olish kerak?",
+    options: ["2 ta", "51 ta", "50 ta", "100 ta"],
+    correctIndex: 1,
+    explanation: "Eng yomon holatda avval 50 ta ko'k shar chiqadi, 51-si albatta qizil bo'ladi."
+  },
+  {
+    id: 185,
+    category: "mantiq",
+    subcategory: "8-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir odam 1-qavatdan liftda 10-qavatga chiqadi, lekin 6-qavatgacha chiqib, qolganini piyoda chiqadi. Nega?",
+    options: [
+      "Lift buzilgan",
+      "Bo'yi past bo'lgani uchun 10-qavat tugmasiga qo'li yetmaydi",
+      "Sport bilan shug'ullanadi",
+      "6-qavatda do'sti yashaydi"
+    ],
+    correctIndex: 1,
+    explanation: "Bo'yi pastligi sababli liftdagi 6-qavatdan yuqori tugmalarga qo'li yetmaydi."
+  },
+
+  // ================= 9-BO'LIM: MANTIQ (71-80) =================
+  {
+    id: 186,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Agar 2 + 3 = 10, 7 + 2 = 63, 6 + 5 = 66 bo'lsa, 8 + 4 = ?",
+    options: ["48", "96", "32", "84"],
+    correctIndex: 1,
+    explanation: "Qoida: (a + b) × a. Shunga ko'ra (8 + 4) × 8 = 12 × 8 = 96."
+  },
+  {
+    id: 187,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir xonada 4 kishi bor. Har biri boshqalari bilan bir martadan ko'rishsa, jami nechta ko'rishish bo'ladi?",
+    options: ["12 ta", "6 ta", "4 ta", "8 ta"],
+    correctIndex: 1,
+    explanation: "4 × 3 / 2 = 6 ta ko'rishish bo'ladi."
+  },
+  {
+    id: 188,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "O'zbekcha yozuvda qaysi harfdan vergul/chiziq olib tashlansa ham unli harf bo'lib qolaveradi?",
+    options: ["«sh» harfidan", "«o'» harfidan (chizig'i olib tashlansa «o» qoladi)", "«ch» harfidan", "«ng» harfidan"],
+    correctIndex: 1,
+    explanation: "Yozuvda «o'» belgisidagi vergul/chiziq olib tashlansa, «o» harfining o'zi qoladi."
+  },
+  {
+    id: 189,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "3 ta mushuk 3 ta sichqonni 3 daqiqada tutsa, 100 ta mushuk 100 ta sichqonni necha daqiqada tutadi?",
+    options: ["100 daqiqada", "3 daqiqada", "1 daqiqada", "300 daqiqada"],
+    correctIndex: 1,
+    explanation: "Har bir mushuk 1 ta sichqonni 3 daqiqada tutadi, demak 100 ta mushuk ham 3 daqiqada tutadi."
+  },
+  {
+    id: 190,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Shaharda faqat rostgo'y va yolg'onchilar yashaydi. A deydi: «Men ham, B ham yolg'onchimiz». A va B kim?",
+    options: [
+      "Ikkisi ham rostgo'y",
+      "A — yolg'onchi, B — rostgo'y",
+      "Ikkisi ham yolg'onchi",
+      "A — rostgo'y, B — yolg'onchi"
+    ],
+    correctIndex: 1,
+    explanation: "A rostgo'y bo'lolmaydi (o'zini yolg'onchi degani uchun); ikkisi ham yolg'onchi bo'lsa A ning gapi rost bo'lib qolardi. Demak A yolg'onchi, B rostgo'y."
+  },
+  {
+    id: 191,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "1 dan 100 gacha bo'lgan barcha butun sonlar yig'indisi nechaga teng?",
+    options: ["5000", "5050", "4950", "5500"],
+    correctIndex: 1,
+    explanation: "Gauss formulasi: 100 × 101 / 2 = 5050."
+  },
+  {
+    id: 192,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Poyezd 60 km/soat tezlikda 120 km yo'lni bosib o'tdi, qaytishda 40 km/soat tezlikda yurdi. O'rtacha tezligi nechaga teng?",
+    options: ["50 km/soat", "48 km/soat", "45 km/soat", "52 km/soat"],
+    correctIndex: 1,
+    explanation: "Umumiy masofa 240 km; vaqt: 2 + 3 = 5 soat. O'rtacha tezlik: 240 / 5 = 48 km/soat."
+  },
+  {
+    id: 193,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "9 ta nuqtani 3×3 kvadrat shaklda qo'yib, qalamni uzmasdan faqat 4 ta to'g'ri chiziq bilan tutashtirish mumkinmi?",
+    options: [
+      "Yo'q, kamida 5 ta chiziq kerak",
+      "Ha, chiziqlarni 3×3 kvadrat chegarasidan tashqariga chiqarib chizsa bo'ladi",
+      "Faqat 3 ta chiziq bilan bo'ladi",
+      "Mumkin emas"
+    ],
+    correctIndex: 1,
+    explanation: "Ha, to'g'ri chiziqlarni 3×3 kvadratning chegarasidan tashqariga cho'zib chizilsa, 4 ta chiziq bilan tutashtirish mumkin."
+  },
+  {
+    id: 194,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi sonning barcha raqamlari ko'paytmasi 0 ga teng?",
+    options: [
+      "Faqat 0 ning o'zi",
+      "Tarkibida kamida bitta 0 raqami bor har qanday son (masalan: 10, 205, 1000)",
+      "Faqat juft sonlarning",
+      "Hech qaysi sonning"
+    ],
+    correctIndex: 1,
+    explanation: "Har qanday sonni 0 ga ko'paytirganda natija 0 bo'ladi, shuning uchun tarkibida 0 bor sonlarning raqamlari ko'paytmasi 0 dir."
+  },
+  {
+    id: 195,
+    category: "mantiq",
+    subcategory: "9-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Agar bugun chorshanba bo'lsa, 100 kundan keyin haftaning qaysi kuni bo'ladi?",
+    options: ["Payshanba", "Juma", "Shanba", "Dushanba"],
+    correctIndex: 1,
+    explanation: "100 ni 7 ga bo'lganda qoldiq 2 bo'ladi (100 mod 7 = 2). Chorshanbadan 2 kun keyin — juma."
   }
 ];
