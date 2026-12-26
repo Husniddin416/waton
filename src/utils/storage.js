@@ -221,11 +221,12 @@ export function getAllQuestions() {
     try {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed)) {
-        // Yangi qo'shilgan 1-bo'lim (106..115) savollarini avtomatik qo'shish
-        const hasSection1 = parsed.some(q => q && q.id >= 106 && q.id <= 115);
-        if (!hasSection1) {
-          const newOnes = initialQuestionsData.filter(q => q.id >= 106 && q.id <= 115);
-          const merged = [...parsed, ...newOnes];
+        // Yangi qo'shilgan 1..5-bo'lim (106..155) savollarini avtomatik qo'shish
+        const missingBuiltins = initialQuestionsData.filter(
+          q => q.id >= 106 && !parsed.some(p => p && p.id === q.id)
+        );
+        if (missingBuiltins.length > 0) {
+          const merged = [...parsed, ...missingBuiltins];
           safeSetItem(DB_STORAGE_KEY, JSON.stringify(merged));
           return merged;
         }

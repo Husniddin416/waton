@@ -391,5 +391,483 @@ export const initialQuestionsData = [
     options: ["print()", "echo()", "console.log()", "log.console()"],
     correctIndex: 2,
     explanation: "JavaScript'da konsolga xabar yoki qiymat chiqarish uchun console.log() ishlatiladi."
+  },
+
+  // ================= 2-BO'LIM: MANTIQ (1-10) =================
+  {
+    id: 116,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qanday idishdan ovqat yeb bo'lmaydi?",
+    options: ["Chuqur idishdan", "Bo'sh idishdan", "Sopol idishdan", "Katta idishdan"],
+    correctIndex: 1,
+    explanation: "Bo'sh idishda ovqat bo'lmagani uchun undan ovqat yeb bo'lmaydi."
+  },
+  {
+    id: 117,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Uni qancha ko'p olsang, u shuncha kattalashadi. Bu nima?",
+    options: ["Havo", "Chuqur (o'ra)", "Suv", "Qum"],
+    correctIndex: 1,
+    explanation: "Chuqur (o'ra) dan tuproqni qancha ko'p olsangiz, u shuncha kattalashadi."
+  },
+  {
+    id: 118,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "5 ta olma bor edi, siz 2 tasini oldingiz. Sizda nechta olma bo'ldi?",
+    options: ["3 ta", "5 ta", "2 ta", "7 ta"],
+    correctIndex: 2,
+    explanation: "Siz 2 ta olma olganingiz uchun sizda 2 ta olma bo'ladi."
+  },
+  {
+    id: 119,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi oyda 28 kun bor?",
+    options: ["Faqat fevralda", "Barcha oylarda", "Faqat martda", "Faqat kabisa yilida"],
+    correctIndex: 1,
+    explanation: "Har bir oyda kamida 28 kun bor (fevralda 28/29, qolganlarida 30 yoki 31 kun)."
+  },
+  {
+    id: 120,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Oq uyning devori oq, qizil uyning devori qizil, yashil uyning devori yashil. Issiqxonaning devori qanday rangda?",
+    options: ["Yashil", "Oq", "Shaffof (oyna yoki plyonka)", "Ko'k"],
+    correctIndex: 2,
+    explanation: "Issiqxonaning devorlari quyosh nuri o'tishi uchun shaffof (oyna yoki plyonka) bo'ladi."
+  },
+  {
+    id: 121,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Yomg'ir ostida bosh kiyimsiz va soyabonsiz yurgan kishining sochi nega ho'l bo'lmadi?",
+    options: ["Yomg'ir tez to'xtagan", "Chunki u kal edi", "U yugurib ketgan", "Yomg'ir iliq edi"],
+    correctIndex: 1,
+    explanation: "Uning sochi bo'lmagani (kal bo'lgani) uchun sochi ho'l bo'lmagan."
+  },
+  {
+    id: 122,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Xonada 4 burchak bor. Har burchakda bittadan mushuk o'tiribdi. Har bir mushukning ro'parasida 3 tadan mushuk o'tiribdi. Jami nechta mushuk bor?",
+    options: ["12 ta", "16 ta", "4 ta", "7 ta"],
+    correctIndex: 2,
+    explanation: "Xonada jami 4 ta mushuk bor: har biri qolgan 3 tasiga qarab o'tiribdi."
+  },
+  {
+    id: 123,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Nima doim oldinga yuradi, lekin joyidan jilmaydi?",
+    options: ["Mashina", "Vaqt (yoki soat)", "Shamol", "Soyabon"],
+    correctIndex: 1,
+    explanation: "Vaqt va soat strelkasi doim oldinga yuradi, lekin joyidan siljimaydi."
+  },
+  {
+    id: 124,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Sizga tegishli, lekin undan boshqalar sizdan ko'ra ko'proq foydalanadi. Bu nima?",
+    options: ["Telefoningiz", "Ismingiz", "Uyingiz", "Kitobingiz"],
+    correctIndex: 1,
+    explanation: "Ismingiz sizga tegishli, ammo uni boshqalar sizni chaqirganda ko'proq ishlatadi."
+  },
+  {
+    id: 125,
+    category: "mantiq",
+    subcategory: "2-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Qaysi oy 29 kunga ega bo'lishi mumkin?",
+    options: [
+      "Faqat fevral",
+      "Kabisa yilida fevral (va qolgan barcha oylarda 29-sana bor)",
+      "Faqat yanvar",
+      "Hech qaysi oy"
+    ],
+    correctIndex: 1,
+    explanation: "Kabisa yilida fevral 29 kun bo'ladi, qolgan barcha oylarda ham 29-sana mavjud."
+  },
+
+  // ================= 3-BO'LIM: MANTIQ (11-20) =================
+  {
+    id: 126,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima suvga tushsa ho'l bo'lmaydi?",
+    options: ["Tosh", "Soya", "Qog'oz", "Kiyim"],
+    correctIndex: 1,
+    explanation: "Soya moddiy jism emas, shuning uchun suvga tushsa ham ho'l bo'lmaydi."
+  },
+  {
+    id: 127,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qanday savolga hech qachon «ha» deb javob berib bo'lmaydi?",
+    options: [
+      "«Soat nechchi?»",
+      "«Siz uxlayapsizmi?»",
+      "«Ismingiz nima?»",
+      "«Bugun havo yaxshimi?»"
+    ],
+    correctIndex: 1,
+    explanation: "Agar rostdan uxlayotgan bo'lsangiz, gapira olmaysiz va «ha» deya olmaysiz."
+  },
+  {
+    id: 128,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir qo'lda nechta barmoq bor?",
+    options: ["4 ta", "5 ta (odatiy holatda)", "10 ta", "6 ta"],
+    correctIndex: 1,
+    explanation: "Odatiy holatda bir qo'lda 5 ta barmoq bo'ladi."
+  },
+  {
+    id: 129,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Qishda issiq, yozda sovuq bo'ladigan narsa nima?",
+    options: ["Qor", "Termometr ko'rsatkichi (yoki isitish/sovutish moslamasi)", "Suv", "Shamol"],
+    correctIndex: 1,
+    explanation: "Isitish/sovutish moslamasi qishda issiq, yozda sovuq beradi."
+  },
+  {
+    id: 130,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Ko'zlari bor, lekin ko'rmaydi. Bu nima?",
+    options: ["Ko'zoynak", "Kartoshka (yoki igna)", "Soat", "Kuzgu"],
+    correctIndex: 1,
+    explanation: "Kartoshkaning «ko'zlari» va ignaning «ko'zi» bor, lekin ular ko'rmaydi."
+  },
+  {
+    id: 131,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi oy 30 kunlik?",
+    options: [
+      "Faqat may",
+      "Aprel, iyun, sentyabr, noyabr (va boshqa oylarda ham 30-kun bor)",
+      "Faqat fevral",
+      "Faqat dekabr"
+    ],
+    correctIndex: 1,
+    explanation: "Aprel, iyun, sentyabr va noyabr 30 kunlik oylardir (fevraldan tashqari qolganlarida ham 30-sana bor)."
+  },
+  {
+    id: 132,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Bitta qog'ozni amalda odatda necha marta buklash mumkin?",
+    options: ["Cheksiz marta", "Taxminan 7–8 marta", "100 marta", "Faqat 2 marta"],
+    correctIndex: 1,
+    explanation: "Har buklaganda qalinlik ikki barobar oshgani uchun odatiy qog'ozni amalda 7–8 marta buklash mumkin."
+  },
+  {
+    id: 133,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qanday stolning oyoqlari yo'q?",
+    options: [
+      "Yog'och stolning",
+      "Ma'lumotlar jadvalidagi qator/ustunlar yoki «stol» so'zining",
+      "Oshxona stolining",
+      "Maktab partasining"
+    ],
+    correctIndex: 1,
+    explanation: "Jadval (table/stol) yoki «stol» so'zining oyoqlari bo'lmaydi."
+  },
+  {
+    id: 134,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi qush ucha olmaydi, lekin yugura oladi?",
+    options: ["Burgut", "Tuyaqush", "Qaldirg'och", "Kabutar"],
+    correctIndex: 1,
+    explanation: "Tuyaqush ucha olmaydi, ammo juda tez yugura oladi."
+  },
+  {
+    id: 135,
+    category: "mantiq",
+    subcategory: "3-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "10 ta qush shoxda o'tiribdi. Ovchi bittasini otdi. Nechtasi qoldi?",
+    options: ["9 ta", "Hech biri qolmadi (o'q ovozidan uchib ketadi)", "1 ta", "5 ta"],
+    correctIndex: 1,
+    explanation: "O'q ovozini eshitgan qolgan qushlar darhol uchib ketadi."
+  },
+
+  // ================= 4-BO'LIM: MANTIQ (21-30) =================
+  {
+    id: 136,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qanday so'z teskari o'qilsa ham o'zgarmaydi?",
+    options: ["Kitob", "Kiyik (yoki «radar», «level»)", "Qalam", "Daftar"],
+    correctIndex: 1,
+    explanation: "Palindrom so'zlar (masalan, «kiyik», «radar», «level») o'ngdan ham, chapdan ham bir xil o'qiladi."
+  },
+  {
+    id: 137,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima yuqoriga ko'tariladi, lekin hech qachon pastga tushmaydi?",
+    options: ["Samolyot", "Insonning yoshi", "Lift", "To'p"],
+    correctIndex: 1,
+    explanation: "Insonning yoshi har yili oshib boradi, lekin hech qachon kamaymaydi."
+  },
+  {
+    id: 138,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Qaysi soat kuniga faqat ikki marta aniq vaqtni ko'rsatadi?",
+    options: [
+      "Elektron soat",
+      "To'xtab qolgan strelkali soat",
+      "Qum soat",
+      "Quyosh soati"
+    ],
+    correctIndex: 1,
+    explanation: "To'xtab qolgan strelkali soat 12 soatlik siklda kuniga 2 marta to'g'ri vaqtga to'g'ri keladi."
+  },
+  {
+    id: 139,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir qutida 3 ta olma bor. Siz 2 tasini oldingiz. Qutida nechta olma qoldi?",
+    options: ["2 ta", "1 ta", "3 ta", "0 ta"],
+    correctIndex: 1,
+    explanation: "3 ta olmadan 2 tasi olinsa, qutida 1 ta olma qoladi."
+  },
+  {
+    id: 140,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi hayvon «uy» ko'tarib yuradi, lekin og'irligi unga yuk emas?",
+    options: ["Fil", "Toshbaqa", "Ot", "Sher"],
+    correctIndex: 1,
+    explanation: "Toshbaqaning kosasi uning tabiiy «uyi» hisoblanadi."
+  },
+  {
+    id: 141,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Xom tuxumni beton polga tashlasangiz, nima sinmasdan butun qoladi?",
+    options: ["Tuxumning o'zi", "Beton pol butun qoladi", "Tuxum po'chog'i", "Hech narsa"],
+    correctIndex: 1,
+    explanation: "Beton pol tuxumdan ancha qattiq — tuxum sinadi, beton pol esa butun qoladi."
+  },
+  {
+    id: 142,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima tishlari bor, lekin hech narsani chaynamaydi?",
+    options: ["Timsoh", "Taroq (yoki arra)", "Bo'ri", "Akula"],
+    correctIndex: 1,
+    explanation: "Taroq va arraning tishlari bor, lekin ular ovqat chaynamaydi."
+  },
+  {
+    id: 143,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi narsani sindirmasdan turib ishlatib bo'lmaydi?",
+    options: ["Qalam", "Tuxum", "Stakan", "Telefon"],
+    correctIndex: 1,
+    explanation: "Tuxumni ishlatish uchun avval uni sindirish kerak."
+  },
+  {
+    id: 144,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir kunda nechta soat bor?",
+    options: ["12 soat", "24 soat", "36 soat", "48 soat"],
+    correctIndex: 1,
+    explanation: "Bir sutkada (kunda) 24 soat bor."
+  },
+  {
+    id: 145,
+    category: "mantiq",
+    subcategory: "4-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Qanday qilib 8 raqamini teng ikkiga bo'lib, 0 ga o'xshash shakl hosil qilish mumkin?",
+    options: [
+      "Vertikal chiziq bilan bo'lib",
+      "Gorizontal chiziq bilan o'rtasidan bo'lib",
+      "Matematikada 8 / 2 = 0 bo'ladi",
+      "Bo'lib bo'lmaydi"
+    ],
+    correctIndex: 1,
+    explanation: "8 raqamini gorizontal chiziq bilan o'rtasidan bo'lsangiz, ikkita 0 ga o'xshash shakl hosil bo'ladi."
+  },
+
+  // ================= 5-BO'LIM: MANTIQ (31-40) =================
+  {
+    id: 146,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi daraxtda barg bo'lmaydi?",
+    options: ["Olma daraxtida", "Quruq (qurigan) yoki chizma daraxtda", "Chinorda", "Terakda"],
+    correctIndex: 1,
+    explanation: "Qurigan yoki temir/chizma daraxtda barg bo'lmaydi."
+  },
+  {
+    id: 147,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Nima doim oldingizda turadi, lekin uni ko'rib bo'lmaydi?",
+    options: ["Devor", "Kelajak", "Oyna", "Yo'l"],
+    correctIndex: 1,
+    explanation: "Kelajak har doim oldinda turadi, lekin uni ko'z bilan ko'rib bo'lmaydi."
+  },
+  {
+    id: 148,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi hayvon (qush) o'z ismini ayta oladi?",
+    options: ["Bulbul", "Kakku («kak-ku»)", "Chumchuq", "Qarg'a"],
+    correctIndex: 1,
+    explanation: "Kakku qushi sayraganda «kak-ku» deb o'z nomini aytgandek eshitiladi."
+  },
+  {
+    id: 149,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Bir xonada 3 ta sham yonib turibdi. Biri o'chsa, nechta sham qoladi?",
+    options: ["2 ta", "3 ta (o'chgani ham shamligicha qoladi)", "1 ta", "0 ta"],
+    correctIndex: 1,
+    explanation: "Sham o'chgani bilan yo'q bo'lib ketmaydi — xonada baribir 3 ta sham qoladi."
+  },
+  {
+    id: 150,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qanday kitobda birorta ham so'z yo'q?",
+    options: ["Ertak kitobida", "Bo'sh daftar/kitob yoki rasm albomida", "Darslikda", "Lug'atda"],
+    correctIndex: 1,
+    explanation: "Bo'sh daftar yoki faqat rasmli albomda so'zlar bo'lmaydi."
+  },
+  {
+    id: 151,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi rangni yeb bo'ladi?",
+    options: ["Qora", "Sabzi rangi (sabzining o'zi) yoki apelsin", "Ko'k", "Kulrang"],
+    correctIndex: 1,
+    explanation: "Sabzi va apelsin ham rang, ham yeyiladigan meva/sabzavot nomidir."
+  },
+  {
+    id: 152,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima yomg'ir yog'ganda ham, qor yog'ganda ham o'zgarmaydi?",
+    options: ["Qog'oz", "Tosh", "Tuz", "Shakar"],
+    correctIndex: 1,
+    explanation: "Tosh yomg'irda ham, qorda ham erib yoki o'zgarib ketmaydi."
+  },
+  {
+    id: 153,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi oy eng qisqa?",
+    options: ["Fevral", "May (3 harfdan iborat)", "Yanvar", "Iyul"],
+    correctIndex: 1,
+    explanation: "So'z uzunligi jihatidan «May» atigi 3 ta harfdan iborat eng qisqa oy nomidir."
+  },
+  {
+    id: 154,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Nima yuguradi, lekin oyog'i yo'q?",
+    options: ["Ot", "Daryo (yoki vaqt)", "It", "Quyon"],
+    correctIndex: 1,
+    explanation: "Daryo oqib «yuguradi», vaqt ham o'tadi, lekin ularning oyog'i yo'q."
+  },
+  {
+    id: 155,
+    category: "mantiq",
+    subcategory: "5-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi narsani ushlab bo'lmaydi, lekin ko'rish mumkin?",
+    options: ["Olma", "Kamalak (yoki soya)", "Tosh", "Kitob"],
+    correctIndex: 1,
+    explanation: "Kamalak va soyani ko'z bilan ko'rish mumkin, lekin qo'l bilan ushlab bo'lmaydi."
   }
 ];
