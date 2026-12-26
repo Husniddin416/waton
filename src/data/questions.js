@@ -1387,5 +1387,595 @@ export const initialQuestionsData = [
     options: ["Payshanba", "Juma", "Shanba", "Dushanba"],
     correctIndex: 1,
     explanation: "100 ni 7 ga bo'lganda qoldiq 2 bo'ladi (100 mod 7 = 2). Chorshanbadan 2 kun keyin — juma."
+  },
+
+  // ================= 10-BO'LIM: MANTIQ (81-90) =================
+  {
+    id: 196,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qanday narsa faqat o'z vaqtida «gapiradi»?",
+    options: ["Radio", "Soat", "Telefon", "Kitob"],
+    correctIndex: 1,
+    explanation: "Soat (masalan, budilnik yoki kakku soati) faqat o'z vaqtida signal beradi."
+  },
+  {
+    id: 197,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Og'zi bor, lekin hech narsa yemaydi va gapirmaydi. Bu nima?",
+    options: ["Mushuk", "Daryo (yoki idish)", "Daraxt", "Mashina"],
+    correctIndex: 1,
+    explanation: "Daryoning quyilish joyi («og'zi») yoki idishning og'zi bor, lekin yemaydi va gapirmaydi."
+  },
+  {
+    id: 198,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Inglizcha nomlarida (February, March, April) qaysi oyda eng ko'p «r» harfi bor?",
+    options: ["March", "February (2 ta)", "April", "Barchasida bir xil"],
+    correctIndex: 1,
+    explanation: "«February» so'zida ikkita «r» harfi bor, «March» va «April» da esa bittadan."
+  },
+  {
+    id: 199,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Uyda yorug'likni yoqmoqchisiz, qo'lingizda faqat 1 ta gugurt cho'pi bor. Xonada sham, kerosin lampa va o'tin pechi bor. Birinchi nimani yoqasiz?",
+    options: ["Shamni", "Gugurt cho'pini", "Kerosin lampani", "O'tin pechini"],
+    correctIndex: 1,
+    explanation: "Qolgan narsalarni yoqish uchun avvalo gugurt cho'pini yoqish kerak."
+  },
+  {
+    id: 200,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi savolga kun davomida hech qachon bir xil javob berilmaydi?",
+    options: ["«Ismingiz nima?»", "«Hozir soat necha bo'ldi?»", "«Qayerda yashaysiz?»", "«Yoshingiz nechada?»"],
+    correctIndex: 1,
+    explanation: "Vaqt doim o'tib turgani uchun «Hozir soat necha bo'ldi?» savolining javobi doim o'zgaradi."
+  },
+  {
+    id: 201,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qo'llari bor, lekin olqishlamaydi. Bu nima?",
+    options: ["Inson", "Soat strelkalari (yoki ko'ylak yenglari)", "Maymun", "Robot"],
+    correctIndex: 1,
+    explanation: "Soat strelkalari («qo'llari») yoki ko'ylak yenglari olqishlay olmaydi."
+  },
+  {
+    id: 202,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi narsani ushlab turish mumkin, lekin yeyish mumkin emas?",
+    options: ["Olma", "Qo'l (yoki qoshiq/stakan)", "Non", "Shokolad"],
+    correctIndex: 1,
+    explanation: "Qo'l, qoshiq yoki stakanni ushlab turish mumkin, lekin yeyish mumkin emas."
+  },
+  {
+    id: 203,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Bir kishi 10-qavatda yashaydi. Yomg'irli kunlarda 10-qavatgacha liftda chiqadi, quyoshli kunlarda esa 7-qavatgacha chiqib qolganini piyoda chiqadi. Nega?",
+    options: [
+      "Quyoshli kunda sport qiladi",
+      "Bo'yi past; yomg'irli kunda soyabon uchi bilan 10-qavat tugmasini bosadi",
+      "Lift quyoshli kunda buziladi",
+      "7-qavatda qo'shnisi bor"
+    ],
+    correctIndex: 1,
+    explanation: "Uning bo'yi past bo'lgani uchun faqat 7-qavat tugmasiga yetadi; yomg'irli kunda esa soyabon uchi bilan 10-qavatni bosadi."
+  },
+  {
+    id: 204,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qanday narsani boshqalar bilan bo'lishsangiz ham u o'zingizda qolaveradi?",
+    options: ["Pul", "Sir (yoki fikr)", "Olma", "Kitob"],
+    correctIndex: 1,
+    explanation: "Sir yoki fikrni boshqalar bilan bo'lishsangiz ham u sizda saqlanib qoladi."
+  },
+  {
+    id: 205,
+    category: "mantiq",
+    subcategory: "10-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi mavjudot avval 4 oyoqda, keyin 2 oyoqda, qariganda esa 3 oyoqda yuradi?",
+    options: ["Ayiq", "Inson (go'daklikda emaklaydi, ulg'ayganda 2, qariganda hassa bilan 3)", "Maymun", "Sher"],
+    correctIndex: 1,
+    explanation: "Sfinks jumboğiga ko'ra bu — inson: go'daklikda 4 (emaklab), yoshlikda 2, keksalikda hassa bilan 3 oyoqda yuradi."
+  },
+
+  // ================= 11-BO'LIM: MANTIQ (91-100) =================
+  {
+    id: 206,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima sening mulking, lekin do'stlaring undan sendan ko'proq foydalanadi?",
+    options: ["Soat", "Telefon raqamingiz yoki ismingiz", "Kiyimingiz", "Sumkangiz"],
+    correctIndex: 1,
+    explanation: "Do'stlaringiz sizni chaqirish yoki qo'ng'iroq qilish uchun ismingiz va telefon raqamingizdan ko'proq foydalanadi."
+  },
+  {
+    id: 207,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qanday suv hech qachon oqmaydi?",
+    options: ["Daryo suvi", "Muz (qotgan suv)", "Yomg'ir suvi", "Buloq suvi"],
+    correctIndex: 1,
+    explanation: "Muz — qattiq holatga o'tgan suv, shuning uchun u oqmaydi."
+  },
+  {
+    id: 208,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Nima boshidan oxirigacha yoziladi, lekin hech qachon o'qilmaydi?",
+    options: ["Roman", "Shifrlangan yoki o'chirilgan yozuv (qoralama chiziq)", "Darslik", "Gazeta"],
+    correctIndex: 1,
+    explanation: "O'chirilgan, shifrlangan yozuv yoki qoralama chizig'i yoziladi, lekin o'qilmaydi."
+  },
+  {
+    id: 209,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi narsani sindirish uchun uni urish shart emas, shunchaki gapirish kifoya?",
+    options: ["Shisha", "Sukut (yoki va'da)", "Tosh", "Tarelka"],
+    correctIndex: 1,
+    explanation: "Biror so'z aytish bilan sukut (yoki berilgan va'da) buziladi."
+  },
+  {
+    id: 210,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Savatda 6 ta olma bor. 6 kishi bittadan olma oldi, lekin savatda hali ham 1 ta olma qoldi. Qanday qilib?",
+    options: [
+      "Bitta olma ko'payib qoldi",
+      "Oxirgi odam olmani savati bilan birga oldi",
+      "Biri olmadi",
+      "Savatda 7 ta olma bor edi"
+    ],
+    correctIndex: 1,
+    explanation: "6-odam olmani savatidan chiqarmasdan savati bilan birga olgan."
+  },
+  {
+    id: 211,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Kalendar jihatdan eng uzun oylar necha kunlik?",
+    options: ["28 kunlik", "31 kunlik (yanvar, mart, may, iyul, avgust, oktyabr, dekabr)", "30 kunlik", "29 kunlik"],
+    correctIndex: 1,
+    explanation: "Eng uzun oylar 31 kunlik oylardir."
+  },
+  {
+    id: 212,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima yurmaydi, lekin doim yuguradi?",
+    options: ["Mashina", "Suv (ariq yoki daryo)", "Poyezd", "Velosiped"],
+    correctIndex: 1,
+    explanation: "Suv (ariq va daryolar) oqib «yuguradi»."
+  },
+  {
+    id: 213,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi narsani ko'tarib bo'lmaydi, lekin ko'rish mumkin?",
+    options: ["Tosh", "Soya yoki kamalak", "Stul", "Sumka"],
+    correctIndex: 1,
+    explanation: "Soya va kamalakni ko'rish mumkin, lekin qo'lda ko'tarib bo'lmaydi."
+  },
+  {
+    id: 214,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Bir xonada 5 ta sham yonib turibdi. Ulardan 2 tasini o'chirdingiz. Nechta sham qoldi?",
+    options: ["3 ta", "5 ta (o'chganlari ham shamligicha qoladi)", "2 ta", "0 ta"],
+    correctIndex: 1,
+    explanation: "O'chirilgan 2 ta sham ham, qolganlari ham joyida turadi — jami 5 ta sham qoladi."
+  },
+  {
+    id: 215,
+    category: "mantiq",
+    subcategory: "11-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Qaysi o'zbekcha so'zda faqat bitta unli harf (bir marta) uchraydi?",
+    options: ["«Olim»", "«Tuz» (faqat bitta «u» unlisi)", "«Qovun»", "«Kitob»"],
+    correctIndex: 1,
+    explanation: "«Tuz» so'zida faqat bitta unli («u») bir marta uchraydi («olim», «qovun», «kitob» da ikkitadan unli bor)."
+  },
+
+  // ================= 12-BO'LIM: MANTIQ (101-110) =================
+  {
+    id: 216,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima qanchalik ko'p bo'lsa, shunchalik kam ko'rinadi?",
+    options: ["Yorug'lik", "Qorong'ulik", "Qor", "Suv"],
+    correctIndex: 1,
+    explanation: "Qorong'ulik qanchalik ko'paysa, atrofdagi narsalar shunchalik kam ko'rinadi."
+  },
+  {
+    id: 217,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi oyning 28-kuni bo'lmaydi?",
+    options: ["Fevralning", "Bunday oy yo'q — har bir oyda 28-sana bor", "Aprelning", "Dekabrning"],
+    correctIndex: 1,
+    explanation: "Taqvimdagi barcha 12 oyda ham 28-sana mavjud."
+  },
+  {
+    id: 218,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Bir kishi 30 kun yomg'irsiz cho'lda yurdi, lekin suvsiz o'lmadi. Nega?",
+    options: [
+      "Suv ichmasdan yashay oladi",
+      "U yomg'irsiz cho'lda yurdi (yonida ichimlik suvi zaxirasi bo'lgan)",
+      "Cho'lda qor yog'gan",
+      "Faqat tunda yurgan"
+    ],
+    correctIndex: 1,
+    explanation: "«Yomg'irsiz» degani «suvsiz» degani emas — uning yonida suv zaxirasi bo'lgan."
+  },
+  {
+    id: 219,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi narsani yutib yuborish mumkin, lekin u sizni yutib yubormaydi?",
+    options: ["Akula", "Ovqat yoki suv", "Bo'ron", "Dengiz"],
+    correctIndex: 1,
+    explanation: "Ovqat va suvni yutamiz, ular bizni yutib yubormaydi."
+  },
+  {
+    id: 220,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima yomg'ir yog'ganda ham, qor yog'ganda ham yiqilmaydi?",
+    options: ["Barg", "Devor yoki tosh", "Chodir", "Qog'oz"],
+    correctIndex: 1,
+    explanation: "Mustahkam devor yoki tosh yomg'ir va qorda yiqilmaydi."
+  },
+  {
+    id: 221,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi hayvon eng ko'p (kuniga 18–22 soatgacha) uxlaydi?",
+    options: ["Sher", "Koala", "Ot", "Bo'ri"],
+    correctIndex: 1,
+    explanation: "Koala kuniga 18–22 soatgacha uxlashi mumkin."
+  },
+  {
+    id: 222,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "O'nlik sanoq tizimida 1000 + 40 = 1040. Qanday holatda raqamlar qiymati boshqacha bo'lishi mumkin?",
+    options: [
+      "Hech qachon",
+      "Boshqa sanoq tizimida (masalan, 16-lik yoki 8-lik sanoq sistemasida)",
+      "Faqat kalkulyatorda",
+      "Faqat tunda"
+    ],
+    correctIndex: 1,
+    explanation: "10-likdan boshqa sanoq tizimlarida (masalan, 16-likda) sonlarning o'nlik qiymati boshqacha bo'ladi."
+  },
+  {
+    id: 223,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima doim oldinga qaraydi, lekin hech qachon orqaga qaramaydi?",
+    options: ["Mashina", "Soat yoki vaqt", "Odam", "Qush"],
+    correctIndex: 1,
+    explanation: "Vaqt hech qachon ortga qaytmaydi va orqaga qaramaydi."
+  },
+  {
+    id: 224,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi narsani ochish oson, lekin yopish qiyin (yoki imkonsiz)?",
+    options: ["Eshik", "Tuxum (yoki sir)", "Daftar", "Deraza"],
+    correctIndex: 1,
+    explanation: "Tuxumni sindirib ochish oson, lekin qaytadan avvalgidek yopib bo'lmaydi."
+  },
+  {
+    id: 225,
+    category: "mantiq",
+    subcategory: "12-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir xonada 3 ta mushuk va 3 ta it bor. Jami nechta oyoq bor?",
+    options: ["12 ta", "24 ta", "18 ta", "6 ta"],
+    correctIndex: 1,
+    explanation: "Jami 6 ta hayvon, har birida 4 tadan oyoq bor: 6 × 4 = 24 ta oyoq."
+  },
+
+  // ================= 13-BO'LIM: MANTIQ (111-120) =================
+  {
+    id: 226,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima qanchalik balandga sakrasa, shunchalik pastga tushadi?",
+    options: ["Qush", "To'p", "Samolyot", "Bulut"],
+    correctIndex: 1,
+    explanation: "To'pni qanchalik kuchli ursangiz, baland sakrab yana pastga tushadi."
+  },
+  {
+    id: 227,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi oyning oxiri ko'rinmaydi?",
+    options: ["Yanvarning", "Hech qaysi oyning — har bir oyning oxirgi kuni aniq", "Fevralning", "Avgustning"],
+    correctIndex: 1,
+    explanation: "Taqvimda har bir oyning oxirgi kuni aniq belgilangan."
+  },
+  {
+    id: 228,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima sening oldingda, lekin sen uni ko'ra olmaysan?",
+    options: ["Stol", "Kelajak yoki havo", "Monitor", "Kitob"],
+    correctIndex: 1,
+    explanation: "Kelajak (va havo) doim oldingizda, lekin uni ko'z bilan ko'rib bo'lmaydi."
+  },
+  {
+    id: 229,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qaysi narsa yomg'irda ho'l bo'lmaydi, lekin suvga tushsa ho'l bo'ladi?",
+    options: ["Baliq", "Tom yoki soyabon ostidagi narsa (masalan, kitob)", "Soya", "Muz"],
+    correctIndex: 1,
+    explanation: "Soyabon yoki tom ostidagi kitob yomg'irda ho'l bo'lmaydi, lekin suvga tushsa ho'l bo'ladi."
+  },
+  {
+    id: 230,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Bir kishi mashinasida ketayotib ko'prikdan o'tdi, lekin ko'prikni ko'rmadi. Nega?",
+    options: [
+      "Ko'prik yo'q edi",
+      "Kechasi edi yoki ko'prik ostidan o'tgan",
+      "Mashinaning oynasi yo'q edi",
+      "Ko'prik uchib ketgan"
+    ],
+    correctIndex: 1,
+    explanation: "Qorong'i tun bo'lgani yoki u ko'prikning ostidagi yo'ldan o'tgani uchun ko'rmagan."
+  },
+  {
+    id: 231,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi narsa faqat bitta ko'zga ega, lekin ko'rmaydi?",
+    options: ["Kamera", "Igna", "Oyna", "Telefon"],
+    correctIndex: 1,
+    explanation: "Ignaning ip o'tkaziladigan bitta «ko'zi» bor, lekin u ko'rmaydi."
+  },
+  {
+    id: 232,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima doim o'sadi, lekin hech qachon qisqarmaydi?",
+    options: ["Soch", "Yosh", "Daraxt", "Daryo"],
+    correctIndex: 1,
+    explanation: "Insonning yoshi doim o'sib boradi va hech qachon kamaymaydi."
+  },
+  {
+    id: 233,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qaysi hayvon suvsiz eng uzoq vaqt yashay oladi?",
+    options: ["Ot", "Tuya", "Fil", "Qo'y"],
+    correctIndex: 1,
+    explanation: "Tuya cho'l sharoitida suvsiz eng uzoq vaqt yashay oladigan hayvondir."
+  },
+  {
+    id: 234,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Qanday narsa faqat senga tegishli, lekin undan boshqalar ko'proq foydalanadi?",
+    options: ["Ruchka", "Ismingiz", "Daftar", "Sumka"],
+    correctIndex: 1,
+    explanation: "Boshqalar sizga murojaat qilganda ismingizni sizdan ko'proq ishlatadi."
+  },
+  {
+    id: 235,
+    category: "mantiq",
+    subcategory: "13-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Nima suvni ichadi, lekin o'lmaydi?",
+    options: ["Olov", "O'simlik (daraxt yoki gul)", "Qog'oz", "Temir"],
+    correctIndex: 1,
+    explanation: "O'simliklar ildizi orqali suv ichib o'sadi va yashnaydi."
+  },
+
+  // ================= 14-BO'LIM: MANTIQ (121-130) =================
+  {
+    id: 236,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "12 ta odam bir-biri bilan qo'l berib ko'rishdi. Jami nechta qo'l berish bo'ldi?",
+    options: ["144 ta", "66 ta", "132 ta", "24 ta"],
+    correctIndex: 1,
+    explanation: "Formula: 12 × 11 / 2 = 66 ta qo'l berib ko'rishish."
+  },
+  {
+    id: 237,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Bir poyezd 90 km/soat tezlikda 180 km yo'lni bosib o'tdi, qaytishda 60 km/soat tezlikda qaytdi. O'rtacha tezligi nechaga teng?",
+    options: ["75 km/soat", "72 km/soat", "70 km/soat", "80 km/soat"],
+    correctIndex: 1,
+    explanation: "Umumiy masofa 360 km; vaqt: 2 soat + 3 soat = 5 soat. O'rtacha tezlik: 360 / 5 = 72 km/soat."
+  },
+  {
+    id: 238,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Qutida 6 ta qizil, 6 ta yashil va 6 ta ko'k shar bor. Qorong'ida kamida nechta shar olsangiz, bitta rangdan kamida 2 ta shar chiqadi?",
+    options: ["3 ta", "4 ta", "7 ta", "2 ta"],
+    correctIndex: 1,
+    explanation: "Eng yomon holatda dastlabki 3 tasi har xil rangda chiqadi, 4-shar esa albatta ulardan birini takrorlaydi."
+  },
+  {
+    id: 239,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Agar 3 * 4 = 16, 5 * 2 = 14, 6 * 3 = 22 bo'lsa (qoida: a × b + 4), 7 * 4 = ?",
+    options: ["28", "32", "30", "36"],
+    correctIndex: 1,
+    explanation: "Qoida: a * b = a × b + 4 → 7 × 4 + 4 = 28 + 4 = 32."
+  },
+  {
+    id: 240,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Bir oilada 4 ta aka-uka bor. Har bir aka-ukaning bittadan singlisi bor. Oilada jami nechta farzand bor?",
+    options: ["8 ta", "5 ta", "6 ta", "4 ta"],
+    correctIndex: 1,
+    explanation: "4 ta o'g'il va barchasi uchun umumiy 1 ta singil — jami 5 ta farzand."
+  },
+  {
+    id: 241,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "Soat 06:00 da soat va daqiqa millari orasidagi burchak necha gradus?",
+    options: ["90 gradus", "180 gradus", "360 gradus", "120 gradus"],
+    correctIndex: 1,
+    explanation: "06:00 da ikkala mil qarama-qarshi tomonga qarab to'g'ri chiziq (180°) hosil qiladi."
+  },
+  {
+    id: 242,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Bir qog'ozda 1 dan 50 gacha bo'lgan sonlar yozilgan. «5» raqami necha marta uchraydi?",
+    options: ["5 marta", "6 marta", "10 marta", "7 marta"],
+    correctIndex: 1,
+    explanation: "5, 15, 25, 35, 45 (5 marta) va 50 (1 marta) — jami 6 marta uchraydi."
+  },
+  {
+    id: 243,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "oson",
+    type: "quiz",
+    question: "4 ta kishi 4 ta olmani 4 daqiqada yesa, 12 ta kishi 12 ta olmani necha daqiqada yeydi?",
+    options: ["12 daqiqada", "4 daqiqada", "1 daqiqada", "48 daqiqada"],
+    correctIndex: 1,
+    explanation: "1 kishi 1 olmani 4 daqiqada yeydi, demak 12 kishi baravariga 12 olmani ham 4 daqiqada yeydi."
+  },
+  {
+    id: 244,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "qiyin",
+    type: "quiz",
+    question: "Shaharda rostgo'ylar doim rost, yolg'onchilar doim yolg'on gapiradi. X kishi deydi: «Men yolg'onchiman». Bu mumkinmi?",
+    options: [
+      "Ha, agar u rostgo'y bo'lsa",
+      "Yo'q, bu mantiqiy paradoks (rostgo'y ham, yolg'onchi ham bunday deya olmaydi)",
+      "Ha, agar u yolg'onchi bo'lsa",
+      "Faqat tushda mumkin"
+    ],
+    correctIndex: 1,
+    explanation: "Rostgo'y «men yolg'onchiman» deb yolg'on gapirolmaydi, yolg'onchi esa «men yolg'onchiman» deb rost aytolmaydi — bu paradoks."
+  },
+  {
+    id: 245,
+    category: "mantiq",
+    subcategory: "14-bo'lim: Mantiqiy savollar",
+    difficulty: "orta",
+    type: "quiz",
+    question: "Bugun payshanba bo'lsa, 73 kundan keyin haftaning qaysi kuni bo'ladi?",
+    options: ["Shanba", "Yakshanba", "Juma", "Dushanba"],
+    correctIndex: 1,
+    explanation: "73 ni 7 ga bo'lganda qoldiq 3 chiqadi (73 mod 7 = 3). Payshanbadan 3 kun keyin — yakshanba."
   }
 ];
